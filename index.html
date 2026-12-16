@@ -25,12 +25,12 @@
         </div>
         <div>
           <h1 class="text-lg font-bold tracking-tight text-white leading-tight">StockPulse</h1>
-          <p id="syncStatus" class="text-[11px] text-slate-400">Local Mode • Tap ⚙️ to Sync</p>
+          <p id="syncStatus" class="text-[11px] text-slate-400">Initializing...</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="openScanModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition">
-          <span>📷</span><span>Scan Receipt</span>
+          <span>🧾</span><span>Add Receipt</span>
         </button>
         <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700" title="Settings">
           ⚙️
@@ -130,10 +130,10 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold text-white">Receipt History</h2>
-          <p class="text-xs text-slate-400">Text records only — zero receipt photos are ever stored</p>
+          <p class="text-xs text-slate-400">Grocery records only — zero receipt photos are ever stored</p>
         </div>
         <button onclick="openScanModal()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">
-          + Scan New
+          + Add Receipt
         </button>
       </div>
       <div id="receiptsList" class="space-y-3"></div>
@@ -219,38 +219,51 @@
     </section>
   </main>
 
-  <!-- ==================== SCAN RECEIPT MODAL ==================== -->
+  <!-- ==================== SCAN / PASTE RECEIPT MODAL ==================== -->
   <div id="scanModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-white">Scan Grocery Receipt</h3>
-          <p class="text-[11px] text-emerald-400">🔒 Photo is processed in RAM only & immediately wiped</p>
+          <h3 class="text-base font-bold text-white">Add Grocery Receipt</h3>
+          <p class="text-[11px] text-emerald-400">🔒 Photos are processed in RAM only & immediately wiped</p>
         </div>
         <button onclick="closeScanModal()" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4 flex-1">
-        <!-- Step 1: Capture / Select Image -->
-        <div id="scanStepUpload" class="space-y-3">
-          <label class="block border-2 border-dashed border-slate-700 hover:border-emerald-500/60 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-950/50">
-            <div class="text-3xl mb-2">📸</div>
+        <!-- Step 1: Photo OR Paste Text -->
+        <div id="scanStepUpload" class="space-y-4">
+          <label class="block border-2 border-dashed border-slate-700 hover:border-emerald-500/60 rounded-2xl p-5 text-center cursor-pointer transition bg-slate-950/50">
+            <div class="text-2xl mb-1.5">📸</div>
             <div class="text-sm font-semibold text-white">Take Photo or Choose Receipt Image</div>
-            <div class="text-xs text-slate-400 mt-1">Supports iPhone camera, screenshots, or receipt photos</div>
-            <input type="file" id="receiptFileInput" accept="image/*" capture="environment" onchange="handleReceiptImage(event)" class="hidden" />
+            <div class="text-xs text-slate-400 mt-1">Supports iPhone camera, PNG, JPEG, WebP, or receipt images</div>
+            <input type="file" id="receiptFileInput" accept="image/*" onchange="handleReceiptImage(event)" class="hidden" />
           </label>
-          <div class="text-center">
-            <button onclick="startManualReceiptEntry()" class="text-xs text-slate-400 hover:text-emerald-400 underline">
-              Or enter receipt items manually without a photo
-            </button>
+
+          <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t border-slate-800"></div>
+            <span class="shrink mx-3 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">OR Paste Receipt Text</span>
+            <div class="flex-grow border-t border-slate-800"></div>
+          </div>
+
+          <div class="space-y-2">
+            <textarea id="receiptPasteText" rows="5" placeholder="Paste open text from a receipt, Costco digital receipt, or grocery order email here..." class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="startManualReceiptEntry()" class="text-xs text-slate-400 hover:text-emerald-400 underline">
+                Manual blank rows
+              </button>
+              <button onclick="handleReceiptText()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-lg shadow-emerald-500/20">
+                ✨ Parse Pasted Text
+              </button>
+            </div>
           </div>
         </div>
 
         <!-- Loading Spinner -->
         <div id="scanStepLoading" class="hidden py-10 text-center space-y-3">
           <div class="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <div class="text-sm font-semibold text-white">Reading receipt items with AI...</div>
-          <div class="text-xs text-slate-400">Image buffer cleared from memory • Extracting items & zones</div>
+          <div class="text-sm font-semibold text-white">Reading grocery items with AI...</div>
+          <div class="text-xs text-slate-400">Filtering non-food items, applying coupons & assigning storage zones</div>
         </div>
 
         <!-- Step 2: Review Extracted Items -->
@@ -265,13 +278,13 @@
               <input type="date" id="recDate" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Receipt Total ($)</label>
+              <label class="block text-[11px] text-slate-400 mb-1">Grocery Total ($)</label>
               <input type="number" step="0.01" id="recTotal" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
             </div>
           </div>
 
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-300">Extracted Items & Storage Zones</span>
+            <span class="text-xs font-bold text-slate-300">Extracted Grocery Items & Zones</span>
             <button onclick="addReviewRow()" class="text-xs text-emerald-400 hover:underline font-semibold">+ Add Row</button>
           </div>
 
@@ -279,11 +292,14 @@
         </div>
       </div>
 
-      <div id="scanModalFooter" class="hidden px-5 py-3.5 border-t border-slate-800 bg-slate-950/70 flex justify-end gap-2">
-        <button onclick="closeScanModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Cancel</button>
-        <button onclick="confirmAndSaveReceipt()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">
-          Confirm & Update Inventory
-        </button>
+      <div id="scanModalFooter" class="hidden px-5 py-3.5 border-t border-slate-800 bg-slate-950/70 flex justify-between items-center gap-2">
+        <button onclick="openScanModal()" class="text-xs text-slate-400 hover:text-white">← Back</button>
+        <div class="flex gap-2">
+          <button onclick="closeScanModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Cancel</button>
+          <button onclick="confirmAndSaveReceipt()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">
+            Confirm & Update Inventory
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -333,20 +349,20 @@
       </div>
 
       <div class="space-y-3 text-xs">
+        <p class="text-[11px] text-slate-400">You can paste your credentials directly into <code class="text-emerald-400">APP_CONFIG</code> at the top of <code class="text-emerald-400">index.html</code> or override them here per browser.</p>
         <div>
-          <label class="block text-slate-300 font-semibold mb-1">Gemini API Key (for Receipt Scanning & AI Analysis)</label>
+          <label class="block text-slate-300 font-semibold mb-1">Gemini API Key</label>
           <input type="password" id="cfgGeminiKey" placeholder="AIzaSy..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
         </div>
 
         <div>
-          <label class="block text-slate-300 font-semibold mb-1">Household Sync Room ID (share with spouse)</label>
-          <input type="text" id="cfgRoomId" placeholder="e.g. temuri-home-2026" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <label class="block text-slate-300 font-semibold mb-1">Household Sync Room ID</label>
+          <input type="text" id="cfgRoomId" placeholder="e.g. temuri-home" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
         </div>
 
         <div>
           <label class="block text-slate-300 font-semibold mb-1">Firebase Config JSON (from rst-prod-sync)</label>
           <textarea id="cfgFirebaseJson" rows="4" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"..."}' class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white font-mono text-[11px]"></textarea>
-          <p class="text-[11px] text-slate-400 mt-1">Stored only in this browser's localStorage—never committed to GitHub.</p>
         </div>
       </div>
 
@@ -367,7 +383,44 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // ==================== STATE & CONFIG ====================
+    // =========================================================================
+    // BUILT-IN CONFIG: Paste your rst-prod-sync & Gemini details right here!
+    // =========================================================================
+    const APP_CONFIG = {
+      geminiApiKey: "", // Paste your Gemini API key here (protected by rashidsultan.github.io/* referrer rule)
+      roomId: "temuri-home",
+      firebaseConfig: {
+        // Paste your rst-prod-sync firebaseConfig properties below:
+        // apiKey: "",
+        // authDomain: "rst-prod-sync.firebaseapp.com",
+        // databaseURL: "https://rst-prod-sync-default-rtdb.firebaseio.com",
+        // projectId: "rst-prod-sync",
+        // storageBucket: "rst-prod-sync.firebasestorage.app",
+        // messagingSenderId: "",
+        // appId: ""
+      }
+    };
+
+    function getGeminiKey() {
+      return localStorage.getItem('stockpulse_gemini_key') || APP_CONFIG.geminiApiKey || '';
+    }
+
+    function getRoomId() {
+      return localStorage.getItem('stockpulse_room_id') || APP_CONFIG.roomId || 'temuri-home';
+    }
+
+    function getFirebaseConfig() {
+      const localFb = localStorage.getItem('stockpulse_firebase_cfg');
+      if (localFb) {
+        try { return JSON.parse(localFb); } catch (e) {}
+      }
+      if (APP_CONFIG.firebaseConfig && APP_CONFIG.firebaseConfig.databaseURL) {
+        return APP_CONFIG.firebaseConfig;
+      }
+      return null;
+    }
+
+    // ==================== STATE & ZONES ====================
     const ZONES = {
       deep_freezer: { label: 'Deep Freezer', mode: 'count', helper: 'Exact count tracked. Tap "-1" when used, or "→ Fridge" to move an item up to thaw.' },
       fridge_freezer: { label: 'Fridge Freezer', mode: 'count', helper: 'Exact count tracked for everyday freezer items. Tap "→ Fridge" to thaw.' },
@@ -378,9 +431,9 @@
 
     let currentZone = 'deep_freezer';
     let appData = {
-      inventory: {}, // key: normalized_name__zone -> { id, name, zone, qty, inStock, lastBought, lastPrice }
-      thawing: [],   // { id, name, fromZone, movedAt }
-      receipts: []   // { id, store, date, total, items: [{ name, zone, qty, price }] }
+      inventory: {},
+      thawing: [],
+      receipts: []
     };
 
     let dbRef = null;
@@ -415,17 +468,16 @@
     }
 
     function initFirebaseIfConfigured() {
-      const fbStr = localStorage.getItem('stockpulse_firebase_cfg');
-      const roomId = localStorage.getItem('stockpulse_room_id') || 'default-home';
+      const cfg = getFirebaseConfig();
+      const roomId = getRoomId();
       const statusEl = document.getElementById('syncStatus');
 
-      if (!fbStr) {
-        statusEl.textContent = 'Local Mode • Tap ⚙️ to Connect Firebase';
+      if (!cfg) {
+        statusEl.textContent = 'Local Mode • Add Firebase Config in Code or ⚙️';
         return;
       }
 
       try {
-        const cfg = JSON.parse(fbStr);
         if (!firebase.apps.length) {
           firebase.initializeApp(cfg);
         }
@@ -539,7 +591,7 @@
 
       const container = document.getElementById('inventoryList');
       if (items.length === 0) {
-        container.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-sm text-slate-400">No items in ${zMeta.label} yet. Scan a receipt or tap "+ Add Item".</div>`;
+        container.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-sm text-slate-400">No items in ${zMeta.label} yet. Add a receipt or tap "+ Add Item".</div>`;
         return;
       }
 
@@ -574,7 +626,6 @@
             </div>
           `;
         } else {
-          // Status mode (Fridge, Upstairs Pantry, Downstairs Pantry)
           return `
             <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-2">
               <div class="min-w-0">
@@ -713,7 +764,7 @@
       const container = document.getElementById('receiptsList');
       const sorted = [...appData.receipts].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       if (!sorted.length) {
-        container.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-sm text-slate-400">No receipts scanned yet.</div>`;
+        container.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-sm text-slate-400">No receipts added yet.</div>`;
         return;
       }
       container.innerHTML = sorted.map(r => `
@@ -745,9 +796,34 @@
       persistState();
     }
 
-    // ==================== RECEIPT SCANNER (ZERO STORAGE) ====================
+    // ==================== RECEIPT PARSER (PHOTO OR PASTE TEXT) ====================
+    const RECEIPT_SYSTEM_PROMPT = `Extract ONLY grocery/food/drink items from this receipt as strict JSON.
+Rules:
+1. EXCLUDE non-grocery items (clothing, leggings, pajamas, dresses, tops, bandages/first-aid, electronics, hardware).
+2. Expand abbreviated store codes into clean, readable grocery names (e.g., "KS ORG EGGS" -> "Kirkland Organic Eggs", "KS FRNCH FRY" -> "Kirkland French Fries", "KS CHS PIZZA" -> "Kirkland Cheese Pizza").
+3. Subtract instant coupon/rebate lines (lines ending in "-" like "/1920744 3.00-" or "/2046227 2.50-") directly from the matching item's price so each item has its net price.
+4. If a Costco barcode like 21149101006552612102039 is present, extract the YYMMDD date (261210 -> 2026-12-10).
+5. Calculate "total" as the sum of the net grocery items extracted.
+6. Assign each item to ONLY one of these exact zone keys:
+   - "deep_freezer" (bulk frozen meats, frozen fries, frozen pizza, frozen breads/naan, frozen meals)
+   - "fridge_freezer" (everyday frozen veggies, frozen fruit, ice cream, ice)
+   - "fridge" (milk, half & half, eggs, yogurt, cheese, fresh fruit/berries, lemons, creme brulee, fresh meat, condiments)
+   - "upstairs_pantry" (pasta, gnocchi, brioche/bread, spices, oils, snacks, tea/coffee, cereal)
+   - "downstairs_pantry" (bulk rice, potatoes/onions/garlic, canned goods, bulk drinks, backup staples)
+
+Return ONLY raw JSON matching this schema:
+{
+  "store": "Store Name",
+  "date": "YYYY-MM-DD",
+  "total": 0.00,
+  "items": [
+    { "name": "Clean Item Name", "qty": 1, "price": 0.00, "zone": "fridge" }
+  ]
+}`;
+
     function openScanModal() {
       document.getElementById('receiptFileInput').value = '';
+      document.getElementById('receiptPasteText').value = '';
       document.getElementById('scanStepUpload').classList.remove('hidden');
       document.getElementById('scanStepLoading').classList.add('hidden');
       document.getElementById('scanStepReview').classList.add('hidden');
@@ -771,43 +847,60 @@
       addReviewRow();
     }
 
-    async function handleReceiptImage(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
+    async function handleReceiptText() {
+      const rawText = document.getElementById('receiptPasteText').value.trim();
+      if (!rawText) return alert('Paste receipt text first, or upload a photo.');
 
-      const apiKey = localStorage.getItem('stockpulse_gemini_key');
+      const apiKey = getGeminiKey();
       if (!apiKey) {
-        alert('Please add your Gemini API key in ⚙️ Settings first so AI can read your receipt.');
-        event.target.value = '';
-        openSettingsModal();
-        return;
+        alert('Please add your Gemini API key in APP_CONFIG or ⚙️ Settings first.');
+        return openSettingsModal();
       }
 
       document.getElementById('scanStepUpload').classList.add('hidden');
       document.getElementById('scanStepLoading').classList.remove('hidden');
 
       try {
-        // Compress & resize in temporary canvas in RAM, then immediately clear input & canvas
-        let base64Data = await compressImageInMemory(file, 1400, 0.82);
-        event.target.value = ''; // Wipe file input reference immediately
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: RECEIPT_SYSTEM_PROMPT + "\n\nReceipt Text:\n" + rawText }
+              ]
+            }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
 
-        const prompt = `Extract grocery receipt items as strict JSON. Expand abbreviated store item names into clean, readable grocery names (e.g., "KS ORG CHKN BRST" -> "Chicken Breast").
-Assign each item to the most logical zone from ONLY these exact keys:
-- "deep_freezer" (bulk frozen meats, frozen breads/naan, frozen meals, ice cream)
-- "fridge_freezer" (small everyday frozen veggies, frozen fruit, ice)
-- "fridge" (milk, eggs, yogurt, fresh meat, cheese, fresh produce, condiments)
-- "upstairs_pantry" (spices, oils, snacks, tea/coffee, cereal, daily bread)
-- "downstairs_pantry" (bulk rice, canned goods, extra pasta, bulk drinks, backup staples)
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        populateReviewForm(parsed);
+      } catch (err) {
+        alert('Could not parse receipt text: ' + err.message);
+        openScanModal();
+      }
+    }
 
-Return ONLY raw JSON matching this schema:
-{
-  "store": "Store Name",
-  "date": "YYYY-MM-DD",
-  "total": 0.00,
-  "items": [
-    { "name": "Clean Item Name", "qty": 1, "price": 0.00, "zone": "fridge" }
-  ]
-}`;
+    async function handleReceiptImage(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const apiKey = getGeminiKey();
+      if (!apiKey) {
+        alert('Please add your Gemini API key in APP_CONFIG or ⚙️ Settings first.');
+        event.target.value = '';
+        return openSettingsModal();
+      }
+
+      document.getElementById('scanStepUpload').classList.add('hidden');
+      document.getElementById('scanStepLoading').classList.remove('hidden');
+
+      try {
+        let payload = await prepareImageInMemory(file, 1400, 0.82);
+        event.target.value = ''; // Immediately wipe file input
 
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
@@ -815,55 +908,59 @@ Return ONLY raw JSON matching this schema:
           body: JSON.stringify({
             contents: [{
               parts: [
-                { text: prompt },
-                { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
+                { text: RECEIPT_SYSTEM_PROMPT },
+                { inline_data: { mime_type: payload.mimeType, data: payload.base64 } }
               ]
             }],
             generationConfig: { responseMimeType: 'application/json' }
           })
         });
 
-        // Wipe base64 string from memory immediately after network request completes
-        base64Data = null;
+        payload = null; // Immediately wipe image buffer from RAM
 
         const data = await res.json();
         if (data.error) throw new Error(data.error.message);
 
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const parsed = JSON.parse(rawText);
-
+        const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
         populateReviewForm(parsed);
       } catch (err) {
-        alert('Could not read receipt: ' + err.message);
-        closeScanModal();
+        alert('Could not read receipt image: ' + err.message + '\nTip: You can also paste the receipt text directly!');
+        openScanModal();
       }
     }
 
-    function compressImageInMemory(file, maxDim, quality) {
+    function prepareImageInMemory(file, maxDim, quality) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
+          const rawDataUrl = e.target.result;
           const img = new Image();
           img.onload = () => {
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
-              else { width = Math.round((width * maxDim) / height); height = maxDim; }
+            try {
+              let { width, height } = img;
+              if (width > maxDim || height > maxDim) {
+                if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+                else { width = Math.round((width * maxDim) / height); height = maxDim; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              const compressedUrl = canvas.toDataURL('image/jpeg', quality);
+              ctx.clearRect(0, 0, width, height);
+              canvas.width = 0; canvas.height = 0;
+              img.src = '';
+              resolve({ mimeType: 'image/jpeg', base64: compressedUrl.split(',')[1] });
+            } catch (err) {
+              resolve({ mimeType: file.type || 'image/jpeg', base64: rawDataUrl.split(',')[1] });
             }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            // Clear temporary canvas & image references
-            ctx.clearRect(0, 0, width, height);
-            canvas.width = 0; canvas.height = 0;
-            img.src = '';
-            resolve(dataUrl.split(',')[1]);
           };
-          img.onerror = reject;
-          img.src = e.target.result;
+          img.onerror = () => {
+            // Fallback for formats canvas cannot decode (e.g., TIFF)
+            resolve({ mimeType: file.type || 'image/tiff', base64: rawDataUrl.split(',')[1] });
+          };
+          img.src = rawDataUrl;
         };
         reader.onerror = reject;
         reader.readAsDataURL(file);
@@ -877,12 +974,17 @@ Return ONLY raw JSON matching this schema:
 
       document.getElementById('recStore').value = parsed.store || '';
       document.getElementById('recDate').value = parsed.date || new Date().toISOString().slice(0, 10);
-      document.getElementById('recTotal').value = parsed.total || '';
 
       const container = document.getElementById('reviewItemsContainer');
       container.innerHTML = '';
-      (parsed.items || []).forEach(it => addReviewRow(it));
+      let sum = 0;
+      (parsed.items || []).forEach(it => {
+        sum += Number(it.price) || 0;
+        addReviewRow(it);
+      });
       if (!parsed.items || parsed.items.length === 0) addReviewRow();
+
+      document.getElementById('recTotal').value = parsed.total ? Number(parsed.total).toFixed(2) : sum.toFixed(2);
     }
 
     function addReviewRow(item = { name: '', qty: 1, price: '', zone: 'fridge' }) {
@@ -899,7 +1001,7 @@ Return ONLY raw JSON matching this schema:
           <option value="downstairs_pantry" ${item.zone === 'downstairs_pantry' ? 'selected' : ''}>Downstairs Pantry</option>
         </select>
         <input type="number" class="rev-qty col-span-1 bg-slate-900 border border-slate-700 rounded-lg px-1 py-1.5 text-xs text-white text-center" value="${item.qty || 1}" min="1" />
-        <input type="number" step="0.01" class="rev-price col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-white" placeholder="$" value="${item.price || ''}" />
+        <input type="number" step="0.01" class="rev-price col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-white" placeholder="$" value="${item.price !== '' && item.price !== undefined ? Number(item.price).toFixed(2) : ''}" />
       `;
       container.appendChild(row);
     }
@@ -959,7 +1061,6 @@ Return ONLY raw JSON matching this schema:
     }
 
     function renderCharts(receipts) {
-      // Monthly aggregation
       const byMonth = {};
       const byStore = {};
       receipts.forEach(r => {
@@ -1049,7 +1150,7 @@ Return ONLY raw JSON matching this schema:
       const tbody = document.getElementById('frequencyTableBody');
 
       if (!stats.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">Scan receipts to see purchase frequency & price trends.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">Add receipts to see purchase frequency & price trends.</td></tr>`;
         return;
       }
 
@@ -1066,9 +1167,9 @@ Return ONLY raw JSON matching this schema:
     }
 
     async function runAiAnalysis() {
-      const apiKey = localStorage.getItem('stockpulse_gemini_key');
+      const apiKey = getGeminiKey();
       if (!apiKey) {
-        alert('Please add your Gemini API key in ⚙️ Settings first.');
+        alert('Please add your Gemini API key in APP_CONFIG or ⚙️ Settings first.');
         return openSettingsModal();
       }
 
