@@ -8,7 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body { background-color: #f8fafc; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .card-light { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .card-light { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -18,23 +18,23 @@
   <!-- Datalist of existing item names for fast de-duplication -->
   <datalist id="existingItemsList"></datalist>
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3">
+  <!-- Colorful Top Header -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white shadow-md px-4 py-3">
     <div class="max-w-5xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+        <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur border border-white/30 flex items-center justify-center text-white font-extrabold text-lg">
           SP
         </div>
         <div>
-          <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-tight">StockPulse</h1>
-          <p id="syncStatus" class="text-[11px] text-slate-500">Initializing...</p>
+          <h1 class="text-lg font-bold tracking-tight text-white leading-tight">StockPulse</h1>
+          <p id="syncStatus" class="text-[11px] text-emerald-100">Initializing...</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="openScanModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition">
+        <button onclick="openScanModal()" class="bg-white hover:bg-emerald-50 text-emerald-800 font-bold text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition">
           <span>🧾</span><span>Add Receipt</span>
         </button>
-        <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" title="Settings">
+        <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25" title="Settings">
           ⚙️
         </button>
       </div>
@@ -43,12 +43,12 @@
 
   <!-- Main Navigation Tabs -->
   <nav class="max-w-5xl mx-auto px-4 pt-4">
-    <div class="grid grid-cols-4 gap-1.5 bg-slate-200/75 p-1.5 rounded-2xl border border-slate-200">
-      <button onclick="switchMainTab('inventory')" id="tab-inventory" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm">
+    <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+      <button onclick="switchMainTab('inventory')" id="tab-inventory" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs">
         🧊 Inventory
       </button>
       <button onclick="switchMainTab('restock')" id="tab-restock" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
-        🛒 Out / List <span id="restockBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-100 text-rose-700 font-bold hidden">0</span>
+        🛒 Out / Low <span id="restockBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-100 text-rose-700 font-bold hidden">0</span>
       </button>
       <button onclick="switchMainTab('receipts')" id="tab-receipts" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
         🧾 Receipts
@@ -66,60 +66,60 @@
     <section id="view-inventory" class="space-y-4">
 
       <!-- Thawing in Fridge Alert Box -->
-      <div id="thawingBox" class="hidden rounded-2xl p-4 border border-amber-300 bg-amber-50">
+      <div id="thawingBox" class="hidden rounded-2xl p-4 border-2 border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 shadow-xs">
         <div class="flex items-center justify-between mb-2.5">
           <div class="flex items-center gap-2">
             <span class="text-lg">❄️➡️🧊</span>
             <h2 class="text-sm font-bold text-amber-900 uppercase tracking-wider">Thawing in Fridge</h2>
           </div>
-          <span class="text-xs text-amber-800">Moved from freezer</span>
+          <span class="text-xs font-medium text-amber-800">Moved from freezer</span>
         </div>
         <div id="thawingList" class="space-y-2"></div>
       </div>
 
-      <!-- Zone Selector Pills -->
+      <!-- Color-Coded Zone Selector Pills -->
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button onclick="selectZone('deep_freezer')" id="zone-btn-deep_freezer" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-300">
-          🧊 Deep Freezer <span id="count-deep_freezer" class="ml-1 opacity-80">(0)</span>
+        <button onclick="selectZone('deep_freezer')" id="zone-btn-deep_freezer" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition">
+          🧊 Deep Freezer <span id="count-deep_freezer" class="ml-1 opacity-85">(0)</span>
         </button>
-        <button onclick="selectZone('fridge_freezer')" id="zone-btn-fridge_freezer" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
-          ❄️ Fridge Freezer <span id="count-fridge_freezer" class="ml-1 opacity-80">(0)</span>
+        <button onclick="selectZone('fridge_freezer')" id="zone-btn-fridge_freezer" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition">
+          ❄️ Fridge Freezer <span id="count-fridge_freezer" class="ml-1 opacity-85">(0)</span>
         </button>
-        <button onclick="selectZone('fridge')" id="zone-btn-fridge" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
-          🥛 Fridge <span id="count-fridge" class="ml-1 opacity-80">(0)</span>
+        <button onclick="selectZone('fridge')" id="zone-btn-fridge" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition">
+          🥛 Fridge <span id="count-fridge" class="ml-1 opacity-85">(0)</span>
         </button>
-        <button onclick="selectZone('upstairs_pantry')" id="zone-btn-upstairs_pantry" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
-          🥫 Upstairs Pantry <span id="count-upstairs_pantry" class="ml-1 opacity-80">(0)</span>
+        <button onclick="selectZone('upstairs_pantry')" id="zone-btn-upstairs_pantry" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition">
+          🥫 Upstairs Pantry <span id="count-upstairs_pantry" class="ml-1 opacity-85">(0)</span>
         </button>
-        <button onclick="selectZone('downstairs_pantry')" id="zone-btn-downstairs_pantry" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
-          📦 Downstairs Pantry <span id="count-downstairs_pantry" class="ml-1 opacity-80">(0)</span>
+        <button onclick="selectZone('downstairs_pantry')" id="zone-btn-downstairs_pantry" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition">
+          📦 Downstairs Pantry <span id="count-downstairs_pantry" class="ml-1 opacity-85">(0)</span>
         </button>
       </div>
 
       <!-- Search + Quick Manual Add -->
       <div class="flex gap-2">
-        <input type="text" id="inventorySearch" oninput="renderInventory()" placeholder="Search items in this zone..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600" />
-        <button onclick="openManualAddModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 shrink-0">
+        <input type="text" id="inventorySearch" oninput="renderInventory()" placeholder="Search items in this zone..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-teal-600 shadow-2xs" />
+        <button onclick="openManualAddModal()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-xs font-bold text-white shrink-0 shadow-xs">
           + Add Item
         </button>
       </div>
 
       <!-- Zone Mode Helper Banner -->
-      <div id="zoneHelperText" class="text-xs text-slate-500 px-1"></div>
+      <div id="zoneHelperBanner" class="rounded-xl px-3.5 py-2 text-xs font-medium border"></div>
 
       <!-- Zone Items List -->
       <div id="inventoryList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ==================== RESTOCK / OUT TAB ==================== -->
+    <!-- ==================== RESTOCK / OUT & LOW TAB ==================== -->
     <section id="view-restock" class="hidden space-y-4">
-      <div class="card-light rounded-2xl p-4">
+      <div class="card-light rounded-2xl p-4 border-t-4 border-t-rose-500">
         <div class="flex items-center justify-between mb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Out of Stock & Low Freezer Items</h2>
-            <p class="text-xs text-slate-500">Items marked "Out" in Fridge/Pantries or at 0–1 qty in Freezers</p>
+            <h2 class="text-base font-bold text-slate-900">Get Next Time (Out or ≤ 25% Left)</h2>
+            <p class="text-xs text-slate-500">Includes items marked Out, items at ≤ 25% remaining (like 80% used juice/yogurt), or freezers at 0–1 qty</p>
           </div>
-          <button onclick="copyRestockList()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-700 border border-emerald-200">
+          <button onclick="copyRestockList()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shrink-0">
             📋 Copy List
           </button>
         </div>
@@ -132,9 +132,9 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold text-slate-900">Receipt History</h2>
-          <p class="text-xs text-slate-500">Tap Edit on any receipt to fix store names (e.g. Costco) or items</p>
+          <p class="text-xs text-slate-500">Tap Edit on any receipt to unify store names (e.g. Costco) or adjust items</p>
         </div>
-        <button onclick="openScanModal()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+        <button onclick="openScanModal()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
           + Add Receipt
         </button>
       </div>
@@ -144,23 +144,23 @@
     <!-- ==================== ANALYTICS & AI TAB ==================== -->
     <section id="view-analytics" class="hidden space-y-4">
 
-      <!-- KPI Summary Cards -->
+      <!-- Colorful KPI Summary Cards -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="card-light rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-500 uppercase font-semibold">This Month</div>
-          <div id="kpiMonthSpend" class="text-xl font-bold text-emerald-600 mt-1">$0.00</div>
+        <div class="card-light rounded-2xl p-3.5 border-l-4 border-l-emerald-500">
+          <div class="text-[11px] text-slate-500 uppercase font-bold">This Month</div>
+          <div id="kpiMonthSpend" class="text-xl font-extrabold text-emerald-600 mt-1">$0.00</div>
         </div>
-        <div class="card-light rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-500 uppercase font-semibold">Total Tracked</div>
-          <div id="kpiTotalSpend" class="text-xl font-bold text-slate-900 mt-1">$0.00</div>
+        <div class="card-light rounded-2xl p-3.5 border-l-4 border-l-indigo-500">
+          <div class="text-[11px] text-slate-500 uppercase font-bold">Total Tracked</div>
+          <div id="kpiTotalSpend" class="text-xl font-extrabold text-indigo-700 mt-1">$0.00</div>
         </div>
-        <div class="card-light rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-500 uppercase font-semibold">Avg Receipt</div>
-          <div id="kpiAvgReceipt" class="text-xl font-bold text-sky-600 mt-1">$0.00</div>
+        <div class="card-light rounded-2xl p-3.5 border-l-4 border-l-sky-500">
+          <div class="text-[11px] text-slate-500 uppercase font-bold">Avg Receipt</div>
+          <div id="kpiAvgReceipt" class="text-xl font-extrabold text-sky-600 mt-1">$0.00</div>
         </div>
-        <div class="card-light rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-500 uppercase font-semibold">Receipts Logged</div>
-          <div id="kpiReceiptCount" class="text-xl font-bold text-amber-600 mt-1">0</div>
+        <div class="card-light rounded-2xl p-3.5 border-l-4 border-l-amber-500">
+          <div class="text-[11px] text-slate-500 uppercase font-bold">Receipts Logged</div>
+          <div id="kpiReceiptCount" class="text-xl font-extrabold text-amber-600 mt-1">0</div>
         </div>
       </div>
 
@@ -177,17 +177,17 @@
       </div>
 
       <!-- AI Grocery & Cost Analyst -->
-      <div class="card-light rounded-2xl p-4 border-indigo-200">
+      <div class="rounded-2xl p-4 border border-indigo-200 bg-gradient-to-br from-indigo-50/80 via-white to-purple-50/60 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="text-sm font-bold text-indigo-700 flex items-center gap-1.5">✨ AI Grocery, Cost & Meal Analyst</h3>
-            <p class="text-xs text-slate-500">Analyzes spending trends, purchase frequency, and current freezer/fridge stock</p>
+            <h3 class="text-sm font-bold text-indigo-800 flex items-center gap-1.5">✨ AI Grocery, Cost & Meal Analyst</h3>
+            <p class="text-xs text-slate-600">Analyzes spending trends, purchase frequency, low items, and freezer/fridge stock</p>
           </div>
-          <button onclick="runAiAnalysis()" id="btnRunAi" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm shrink-0">
+          <button onclick="runAiAnalysis()" id="btnRunAi" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-bold shadow-xs shrink-0">
             Analyze Stock & Spend
           </button>
         </div>
-        <div id="aiAnalysisOutput" class="text-sm text-slate-700 bg-slate-50 rounded-xl p-3.5 border border-slate-200 whitespace-pre-line leading-relaxed">
+        <div id="aiAnalysisOutput" class="text-sm text-slate-700 bg-white rounded-xl p-3.5 border border-indigo-100 whitespace-pre-line leading-relaxed">
           Tap "Analyze Stock & Spend" to get cost insights, restock predictions, and meal ideas based on what's in your freezers and fridge.
         </div>
       </div>
@@ -199,14 +199,14 @@
             <h3 class="text-sm font-bold text-slate-900">Purchase Frequency & Price History</h3>
             <p class="text-xs text-slate-500">Automatically calculated from your scanned receipts</p>
           </div>
-          <input type="text" id="freqSearch" oninput="renderFrequencyTable()" placeholder="Filter items..." class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900 w-36 sm:w-48" />
+          <input type="text" id="freqSearch" oninput="renderFrequencyTable()" placeholder="Filter items..." class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900 w-36 sm:w-48" />
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead>
               <tr class="border-b border-slate-200 text-slate-500">
                 <th class="py-2 pr-2">Item</th>
-                <th class="py-2 px-2">Times Bought</th>
+                <th class="py-2 px-2">Units Bought</th>
                 <th class="py-2 px-2">Avg Frequency</th>
                 <th class="py-2 px-2">Last Bought</th>
                 <th class="py-2 px-2">Last Price</th>
@@ -224,20 +224,20 @@
   <!-- ==================== SCAN / PASTE / EDIT RECEIPT MODAL ==================== -->
   <div id="scanModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white border border-slate-200 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-emerald-50 to-teal-50">
         <div>
           <h3 id="scanModalTitle" class="text-base font-bold text-slate-900">Add Grocery Receipt</h3>
           <p class="text-[11px] text-emerald-700 font-medium">🔒 Photos are processed in RAM only & immediately wiped</p>
         </div>
-        <button onclick="closeScanModal()" class="text-slate-400 hover:text-slate-800 text-xl px-2">✕</button>
+        <button onclick="closeScanModal()" class="text-slate-500 hover:text-slate-900 text-xl px-2">✕</button>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4 flex-1">
         <!-- Step 1: Photo OR Paste Text -->
         <div id="scanStepUpload" class="space-y-4">
-          <label class="block border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-5 text-center cursor-pointer transition bg-slate-50">
+          <label class="block border-2 border-dashed border-emerald-300 hover:border-emerald-500 rounded-2xl p-5 text-center cursor-pointer transition bg-emerald-50/40">
             <div class="text-2xl mb-1.5">📸</div>
-            <div class="text-sm font-semibold text-slate-900">Take Photo or Choose Receipt Image</div>
+            <div class="text-sm font-bold text-slate-900">Take Photo or Choose Receipt Image</div>
             <div class="text-xs text-slate-500 mt-1">Supports iPhone camera, PNG, JPEG, WebP, or receipt images</div>
             <input type="file" id="receiptFileInput" accept="image/*" onchange="handleReceiptImage(event)" class="hidden" />
           </label>
@@ -254,7 +254,7 @@
               <button onclick="startManualReceiptEntry()" class="text-xs text-slate-500 hover:text-emerald-700 underline">
                 Manual blank rows
               </button>
-              <button onclick="handleReceiptText()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+              <button onclick="handleReceiptText()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs">
                 ✨ Parse Pasted Text
               </button>
             </div>
@@ -265,7 +265,7 @@
         <div id="scanStepLoading" class="hidden py-10 text-center space-y-3">
           <div class="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
           <div class="text-sm font-semibold text-slate-900">Reading grocery items with AI...</div>
-          <div class="text-xs text-slate-500">Filtering non-food items, applying coupons & assigning storage zones</div>
+          <div class="text-xs text-slate-500">Detecting multi-packs, applying coupons & assigning storage zones</div>
         </div>
 
         <!-- Step 2: Review or Edit Extracted Items -->
@@ -287,7 +287,7 @@
           </div>
 
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700">Items (type/pick existing name to avoid duplicates, ✕ to remove)</span>
+            <span class="text-xs font-bold text-slate-700">Items (adjust Qty for multi-packs, pick existing name, or ✕ remove)</span>
             <div class="flex items-center gap-3">
               <button onclick="recalcTotalFromRows()" class="text-xs text-sky-700 hover:underline font-semibold">Sum Items</button>
               <button onclick="addReviewRow()" class="text-xs text-emerald-700 hover:underline font-semibold">+ Add Row</button>
@@ -320,7 +320,7 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs text-slate-600 mb-1">Item Name</label>
-          <input type="text" id="manItemName" list="existingItemsList" placeholder="e.g. Whole Milk, Brown Naan, Chicken Breast" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900" />
+          <input type="text" id="manItemName" list="existingItemsList" placeholder="e.g. Whole Milk (Half Gallon), Creme Brulee" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -334,7 +334,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">Qty (for Freezers)</label>
+            <label class="block text-xs text-slate-600 mb-1">Quantity / Pack Count</label>
             <input type="number" id="manItemQty" value="1" min="1" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900" />
           </div>
         </div>
@@ -430,13 +430,53 @@
       return null;
     }
 
-    // ==================== STATE & ZONES ====================
+    // ==================== STATE & COLORFUL ZONES ====================
     const ZONES = {
-      deep_freezer: { label: 'Deep Freezer', mode: 'count', helper: 'Exact count tracked. Tap "-1" when used, "→ Fridge" to thaw, or "✕" to delete.' },
-      fridge_freezer: { label: 'Fridge Freezer', mode: 'count', helper: 'Exact count tracked for everyday freezer items. Tap "→ Fridge" to thaw or "✕" to delete.' },
-      fridge: { label: 'Fridge', mode: 'status', helper: 'Tracks what is currently in the fridge. Tap status pill to mark Out or "✕" to delete.' },
-      upstairs_pantry: { label: 'Upstairs Pantry', mode: 'status', helper: 'Daily pantry items. Tap status pill when out or "✕" to delete.' },
-      downstairs_pantry: { label: 'Downstairs Pantry', mode: 'status', helper: 'Bulk & backup pantry items. Tap status pill when empty or "✕" to delete.' }
+      deep_freezer: {
+        label: 'Deep Freezer',
+        short: 'Deep Frz',
+        mode: 'count',
+        pillActive: 'bg-indigo-600 text-white border-indigo-600 shadow-xs',
+        pillIdle: 'bg-indigo-50/70 text-indigo-800 border-indigo-200 hover:bg-indigo-100',
+        banner: 'bg-indigo-50 text-indigo-900 border-indigo-200',
+        helper: 'Track exact count. Use "-1" when used, or "Move to..." to send to Fridge (starts thaw timer) or another zone.'
+      },
+      fridge_freezer: {
+        label: 'Fridge Freezer',
+        short: 'Fridge Frz',
+        mode: 'count',
+        pillActive: 'bg-sky-600 text-white border-sky-600 shadow-xs',
+        pillIdle: 'bg-sky-50/70 text-sky-800 border-sky-200 hover:bg-sky-100',
+        banner: 'bg-sky-50 text-sky-900 border-sky-200',
+        helper: 'Everyday freezer items. Move to Fridge to thaw or shift back to Deep Freezer anytime.'
+      },
+      fridge: {
+        label: 'Fridge',
+        short: 'Fridge',
+        mode: 'status_pct',
+        pillActive: 'bg-emerald-600 text-white border-emerald-600 shadow-xs',
+        pillIdle: 'bg-emerald-50/70 text-emerald-800 border-emerald-200 hover:bg-emerald-100',
+        banner: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+        helper: 'Track multi-pack qty (e.g. 3 half-gallons milk, 8 jars creme brulee) and % left (≤25% auto-adds to Get Next Time list).'
+      },
+      upstairs_pantry: {
+        label: 'Upstairs Pantry',
+        short: 'Upstairs',
+        mode: 'status_pct',
+        pillActive: 'bg-amber-600 text-white border-amber-600 shadow-xs',
+        pillIdle: 'bg-amber-50/70 text-amber-800 border-amber-200 hover:bg-amber-100',
+        banner: 'bg-amber-50 text-amber-900 border-amber-200',
+        helper: 'Daily pantry items. Track pack count and % left (20% or Out automatically adds to your shopping list).'
+      },
+      downstairs_pantry: {
+        label: 'Downstairs Pantry',
+        short: 'Downstairs',
+        mode: 'status_pct',
+        pillActive: 'bg-purple-600 text-white border-purple-600 shadow-xs',
+        pillIdle: 'bg-purple-50/70 text-purple-800 border-purple-200 hover:bg-purple-100',
+        banner: 'bg-purple-50 text-purple-900 border-purple-200',
+        helper: 'Bulk & backup pantry items. Move items to Upstairs Pantry or Fridge anytime.'
+      }
     };
 
     let currentZone = 'deep_freezer';
@@ -455,6 +495,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadLocalState();
       initFirebaseIfConfigured();
+      selectZone('deep_freezer');
       renderAll();
     });
 
@@ -520,7 +561,7 @@
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-${t}`);
         if (t === tab) {
-          btn.className = 'main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm';
+          btn.className = 'main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs';
         } else {
           btn.className = 'main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900';
         }
@@ -532,13 +573,27 @@
       currentZone = zone;
       Object.keys(ZONES).forEach(z => {
         const btn = document.getElementById(`zone-btn-${z}`);
-        if (z === zone) {
-          btn.className = 'zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-300';
-        } else {
-          btn.className = 'zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
-        }
+        btn.className = `zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+          z === zone ? ZONES[z].pillActive : ZONES[z].pillIdle
+        }`;
       });
       renderInventory();
+    }
+
+    // ==================== HELPERS FOR PERCENTAGE & RESTOCK ====================
+    function getItemPct(item) {
+      if (typeof item.pctLeft === 'number') return item.pctLeft;
+      return item.inStock === false ? 0 : 100;
+    }
+
+    function isItemNeeded(item) {
+      const zMeta = ZONES[item.zone];
+      if (!zMeta) return false;
+      if (zMeta.mode === 'count') {
+        return (item.qty || 0) <= 1;
+      }
+      const pct = getItemPct(item);
+      return (item.qty || 0) <= 0 || pct <= 25;
     }
 
     // ==================== RENDER ALL ====================
@@ -580,11 +635,15 @@
     function updateZoneCounts() {
       const items = Object.values(appData.inventory);
       Object.keys(ZONES).forEach(z => {
-        const zoneItems = items.filter(i => i.zone === z && (ZONES[z].mode === 'count' ? i.qty > 0 : i.inStock));
+        const zoneItems = items.filter(i => {
+          if (i.zone !== z) return false;
+          if (ZONES[z].mode === 'count') return (i.qty || 0) > 0;
+          return (i.qty || 1) > 0 && getItemPct(i) > 0;
+        });
         document.getElementById(`count-${z}`).textContent = `(${zoneItems.length})`;
       });
 
-      const outCount = items.filter(i => (ZONES[i.zone].mode === 'count' ? i.qty <= 1 : !i.inStock)).length;
+      const outCount = items.filter(isItemNeeded).length;
       const badge = document.getElementById('restockBadge');
       badge.textContent = outCount;
       badge.classList.toggle('hidden', outCount === 0);
@@ -602,13 +661,13 @@
         const days = Math.floor((Date.now() - new Date(t.movedAt).getTime()) / (1000 * 60 * 60 * 24));
         const ageLabel = days === 0 ? 'Moved today' : days === 1 ? 'Moved yesterday' : `Moved ${days} days ago`;
         return `
-          <div class="flex items-center justify-between bg-white border border-amber-200 rounded-xl px-3 py-2">
+          <div class="flex items-center justify-between bg-white border border-amber-200 rounded-xl px-3 py-2 shadow-2xs">
             <div>
-              <div class="text-sm font-semibold text-slate-900">${escapeHtml(t.name)}</div>
+              <div class="text-sm font-bold text-slate-900">${escapeHtml(t.name)}</div>
               <div class="text-[11px] text-amber-800">From ${ZONES[t.fromZone]?.label || 'Freezer'} • ${ageLabel}</div>
             </div>
             <div class="flex items-center gap-1.5">
-              <button onclick="finishThawedItem('${t.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+              <button onclick="finishThawedItem('${t.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
                 ✓ Cooked / Used
               </button>
               <button onclick="deleteThawedItem('${t.id}')" title="Remove" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-xs font-bold flex items-center justify-center">
@@ -620,9 +679,24 @@
       }).join('');
     }
 
+    function buildMoveSelectHtml(item) {
+      const options = Object.keys(ZONES)
+        .filter(z => z !== item.zone)
+        .map(z => `<option value="${z}">→ ${ZONES[z].label}</option>`)
+        .join('');
+      return `
+        <select onchange="moveItemToZone('${item.id}', this.value); this.value='';" class="bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 rounded-xl px-2 py-1.5 text-xs font-semibold cursor-pointer">
+          <option value="">Move ▾</option>
+          ${options}
+        </select>
+      `;
+    }
+
     function renderInventory() {
       const zMeta = ZONES[currentZone];
-      document.getElementById('zoneHelperText').textContent = zMeta.helper;
+      const banner = document.getElementById('zoneHelperBanner');
+      banner.className = `rounded-xl px-3.5 py-2 text-xs font-medium border ${zMeta.banner}`;
+      banner.textContent = zMeta.helper;
 
       const query = document.getElementById('inventorySearch').value.trim().toLowerCase();
       const items = Object.values(appData.inventory)
@@ -636,16 +710,19 @@
       }
 
       container.innerHTML = items.map(item => {
+        const qty = Number(item.qty ?? 1);
+        const moveDropdown = buildMoveSelectHtml(item);
+
         if (zMeta.mode === 'count') {
-          const isZero = item.qty <= 0;
-          const isLow = item.qty === 1;
+          const isZero = qty <= 0;
+          const isLow = qty === 1;
           return `
-            <div class="card-light rounded-2xl p-3.5 flex items-center justify-between gap-2 ${isZero ? 'opacity-60' : ''}">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(item.name)}</span>
-                  ${isLow ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-100 text-amber-800 font-semibold">Last 1</span>' : ''}
-                  ${isZero ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-rose-100 text-rose-700 font-semibold">Empty</span>' : ''}
+            <div class="card-light rounded-2xl p-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 ${isZero ? 'opacity-60' : ''}">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-slate-900">${escapeHtml(item.name)}</span>
+                  ${isLow ? '<span class="px-2 py-0.5 text-[10px] rounded-full bg-amber-100 text-amber-800 font-bold">Last 1</span>' : ''}
+                  ${isZero ? '<span class="px-2 py-0.5 text-[10px] rounded-full bg-rose-100 text-rose-700 font-bold">Empty</span>' : ''}
                 </div>
                 <div class="text-[11px] text-slate-500 mt-0.5">
                   ${item.lastBought ? `Last bought: ${item.lastBought}` : 'Manual entry'}
@@ -654,14 +731,10 @@
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
-                ${item.qty > 0 ? `
-                  <button onclick="moveFreezerToFridge('${item.id}')" title="Move 1 to Fridge to Thaw" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold">
-                    → Fridge
-                  </button>
-                ` : ''}
-                <button onclick="adjustFreezerQty('${item.id}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold border border-slate-200">-</button>
-                <span class="w-7 text-center text-sm font-bold text-slate-900">${item.qty}</span>
-                <button onclick="adjustFreezerQty('${item.id}', 1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold border border-slate-200">+</button>
+                ${qty > 0 ? moveDropdown : ''}
+                <button onclick="adjustItemQty('${item.id}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold border border-slate-200">-</button>
+                <span class="w-7 text-center text-sm font-extrabold text-slate-900">${qty}</span>
+                <button onclick="adjustItemQty('${item.id}', 1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold border border-slate-200">+</button>
                 <button onclick="deleteInventoryItem('${item.id}')" title="Delete item" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 font-bold border border-slate-200 flex items-center justify-center">
                   ✕
                 </button>
@@ -669,28 +742,49 @@
             </div>
           `;
         } else {
+          // Fridge, Upstairs Pantry, Downstairs Pantry: Qty + % Remaining + Move Anywhere + Delete
+          const pct = getItemPct(item);
+          const isLowPct = pct > 0 && pct <= 25;
+          const isOut = pct === 0 || qty <= 0;
+
+          let pctStyle = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+          if (isLowPct) pctStyle = 'bg-amber-100 text-amber-900 border-amber-300';
+          if (isOut) pctStyle = 'bg-rose-100 text-rose-800 border-rose-300';
+
           return `
-            <div class="card-light rounded-2xl p-3.5 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(item.name)}</div>
+            <div class="card-light rounded-2xl p-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 ${isOut ? 'opacity-70' : ''}">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-slate-900">${escapeHtml(item.name)}</span>
+                  ${isLowPct ? `<span class="px-2 py-0.5 text-[10px] rounded-full bg-amber-100 text-amber-800 font-bold">Low (${pct}% left)</span>` : ''}
+                  ${isOut ? '<span class="px-2 py-0.5 text-[10px] rounded-full bg-rose-100 text-rose-700 font-bold">Out / Get Next Time</span>' : ''}
+                </div>
                 <div class="text-[11px] text-slate-500 mt-0.5">
                   ${item.lastBought ? `Last bought: ${item.lastBought}` : 'Manual entry'}
                   ${item.lastPrice ? ` • $${Number(item.lastPrice).toFixed(2)}` : ''}
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${currentZone === 'downstairs_pantry' && item.inStock ? `
-                  <button onclick="movePantryUpstairs('${item.id}')" title="Move to Upstairs Pantry" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-medium">
-                    ↑ Upstairs
-                  </button>
-                ` : ''}
-                <button onclick="toggleStockStatus('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
-                  item.inStock
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                    : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
-                }">
-                  ${item.inStock ? '✓ In Stock' : '✕ Out / Need'}
-                </button>
+
+              <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                ${moveDropdown}
+
+                <!-- Pack / Container Qty -->
+                <div class="flex items-center bg-slate-100 rounded-xl border border-slate-200 px-1">
+                  <button onclick="adjustItemQty('${item.id}', -1)" class="w-6 h-7 text-slate-700 font-bold hover:text-slate-950">-</button>
+                  <span class="px-1.5 text-xs font-extrabold text-slate-900" title="Units / Containers">${qty}</span>
+                  <button onclick="adjustItemQty('${item.id}', 1)" class="w-6 h-7 text-slate-700 font-bold hover:text-slate-950">+</button>
+                </div>
+
+                <!-- Percentage Remaining Selector -->
+                <select onchange="updateItemPct('${item.id}', Number(this.value))" title="Remaining percentage of current container" class="rounded-xl px-2 py-1.5 text-xs font-bold border cursor-pointer ${pctStyle}">
+                  <option value="100" ${pct === 100 ? 'selected' : ''}>100% Full</option>
+                  <option value="75" ${pct === 75 ? 'selected' : ''}>75% Left</option>
+                  <option value="50" ${pct === 50 ? 'selected' : ''}>50% Left</option>
+                  <option value="25" ${pct === 25 ? 'selected' : ''}>25% (Low)</option>
+                  <option value="20" ${pct === 20 ? 'selected' : ''}>20% (Low)</option>
+                  <option value="0" ${pct === 0 ? 'selected' : ''}>0% Out</option>
+                </select>
+
                 <button onclick="deleteInventoryItem('${item.id}')" title="Delete item" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 font-bold border border-slate-200 flex items-center justify-center">
                   ✕
                 </button>
@@ -702,10 +796,34 @@
     }
 
     // ==================== INVENTORY ACTIONS ====================
-    function adjustFreezerQty(id, delta) {
+    function adjustItemQty(id, delta) {
       const item = appData.inventory[id];
       if (!item) return;
-      item.qty = Math.max(0, (item.qty || 0) + delta);
+      const nextQty = Math.max(0, (Number(item.qty) || 0) + delta);
+      item.qty = nextQty;
+      if (ZONES[item.zone].mode !== 'count') {
+        if (nextQty === 0) {
+          item.pctLeft = 0;
+          item.inStock = false;
+        } else if (delta > 0 && (item.pctLeft === 0 || item.inStock === false)) {
+          item.pctLeft = 100;
+          item.inStock = true;
+        }
+      }
+      persistState();
+    }
+
+    function updateItemPct(id, pct) {
+      const item = appData.inventory[id];
+      if (!item) return;
+      item.pctLeft = pct;
+      if (pct === 0) {
+        item.inStock = false;
+        if ((item.qty || 0) <= 1) item.qty = 0;
+      } else {
+        item.inStock = true;
+        if ((item.qty || 0) === 0) item.qty = 1;
+      }
       persistState();
     }
 
@@ -715,16 +833,31 @@
       persistState();
     }
 
-    function moveFreezerToFridge(id) {
+    function moveItemToZone(id, targetZone) {
+      if (!targetZone) return;
       const item = appData.inventory[id];
-      if (!item || item.qty <= 0) return;
-      item.qty -= 1;
-      appData.thawing.unshift({
-        id: 'thaw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        name: item.name,
-        fromZone: item.zone,
-        movedAt: new Date().toISOString()
-      });
+      if (!item) return;
+
+      const currentQty = Number(item.qty ?? 1);
+      if (currentQty > 1) {
+        item.qty = currentQty - 1;
+      } else {
+        delete appData.inventory[id];
+      }
+
+      // Add 1 unit to target zone
+      upsertInventoryItem(item.name, targetZone, 1, item.lastBought, item.lastPrice, true);
+
+      // If moved from a freezer into the fridge, also log in Thawing tracker
+      if ((item.zone === 'deep_freezer' || item.zone === 'fridge_freezer') && targetZone === 'fridge') {
+        appData.thawing.unshift({
+          id: 'thaw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: item.name,
+          fromZone: item.zone,
+          movedAt: new Date().toISOString()
+        });
+      }
+
       persistState();
     }
 
@@ -738,23 +871,6 @@
       persistState();
     }
 
-    function toggleStockStatus(id) {
-      const item = appData.inventory[id];
-      if (!item) return;
-      item.inStock = !item.inStock;
-      persistState();
-    }
-
-    function movePantryUpstairs(id) {
-      const item = appData.inventory[id];
-      if (!item) return;
-      item.inStock = false;
-      upsertInventoryItem(item.name, 'upstairs_pantry', 1, item.lastBought, item.lastPrice, false);
-      persistState();
-    }
-
-    // Smart de-duplicating upsert: matches normalized names in the same zone
-    // and keeps the existing canonical display name so duplicates aren't created.
     function upsertInventoryItem(name, zone, qty, dateStr, price, addQty = true) {
       const cleanName = name.trim();
       const norm = normalizeName(cleanName);
@@ -763,69 +879,68 @@
       const targetId = `${norm}__${zone}`;
       const existing = appData.inventory[targetId];
       const canonicalName = existing ? existing.name : cleanName;
+      const incomingQty = Math.max(1, Number(qty) || 1);
 
-      if (ZONES[zone].mode === 'count') {
-        const nextQty = existing
-          ? (addQty ? (existing.qty || 0) + (Number(qty) || 1) : Math.max(existing.qty || 0, Number(qty) || 1))
-          : (Number(qty) || 1);
-        appData.inventory[targetId] = {
-          id: targetId,
-          name: canonicalName,
-          zone,
-          qty: nextQty,
-          inStock: true,
-          lastBought: dateStr || existing?.lastBought || '',
-          lastPrice: price || existing?.lastPrice || 0
-        };
-      } else {
-        appData.inventory[targetId] = {
-          id: targetId,
-          name: canonicalName,
-          zone,
-          qty: 1,
-          inStock: true,
-          lastBought: dateStr || existing?.lastBought || '',
-          lastPrice: price || existing?.lastPrice || 0
-        };
-      }
+      const nextQty = existing
+        ? (addQty ? (Number(existing.qty) || 0) + incomingQty : Math.max(Number(existing.qty) || 0, incomingQty))
+        : incomingQty;
+
+      appData.inventory[targetId] = {
+        id: targetId,
+        name: canonicalName,
+        zone,
+        qty: nextQty,
+        pctLeft: 100,
+        inStock: true,
+        lastBought: dateStr || existing?.lastBought || '',
+        lastPrice: price || existing?.lastPrice || 0
+      };
     }
 
     // ==================== RESTOCK & RECEIPTS VIEWS ====================
     function renderRestock() {
-      const needed = Object.values(appData.inventory).filter(i =>
-        ZONES[i.zone].mode === 'count' ? i.qty <= 1 : !i.inStock
-      );
+      const needed = Object.values(appData.inventory).filter(isItemNeeded);
       const list = document.getElementById('restockList');
       if (needed.length === 0) {
         list.innerHTML = `<div class="text-sm text-slate-500 py-6 text-center">Everything is stocked up!</div>`;
         return;
       }
-      list.innerHTML = needed.map(i => `
-        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
-          <div>
-            <div class="text-sm font-semibold text-slate-900">${escapeHtml(i.name)}</div>
-            <div class="text-[11px] text-slate-500">${ZONES[i.zone].label} • ${ZONES[i.zone].mode === 'count' ? `Qty left: ${i.qty}` : 'Marked Out'}</div>
-          </div>
-          <div class="flex items-center gap-1.5">
-            ${ZONES[i.zone].mode === 'status' ? `
-              <button onclick="toggleStockStatus('${i.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-xs text-emerald-700 font-semibold border border-slate-200">
-                Mark In Stock
+      list.innerHTML = needed.map(i => {
+        const zMeta = ZONES[i.zone];
+        const pct = getItemPct(i);
+        const statusDesc = zMeta.mode === 'count'
+          ? `Qty left: ${i.qty || 0}`
+          : (pct > 0 && pct <= 25 ? `Only ${pct}% left (${100 - pct}% finished)` : 'Out of stock');
+
+        return `
+          <div class="flex items-center justify-between bg-rose-50/40 border border-rose-200/80 rounded-xl px-3.5 py-2.5">
+            <div>
+              <div class="text-sm font-bold text-slate-900">${escapeHtml(i.name)}</div>
+              <div class="text-[11px] text-rose-800 font-medium">${zMeta.label} • ${statusDesc}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${zMeta.mode !== 'count' ? `
+                <button onclick="updateItemPct('${i.id}', 100)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-xs text-emerald-700 font-bold border border-slate-200">
+                  Restocked (100%)
+                </button>
+              ` : ''}
+              <button onclick="deleteInventoryItem('${i.id}')" title="Delete item" class="w-7 h-7 rounded-lg bg-white hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-xs font-bold border border-slate-200 flex items-center justify-center">
+                ✕
               </button>
-            ` : ''}
-            <button onclick="deleteInventoryItem('${i.id}')" title="Delete item" class="w-7 h-7 rounded-lg bg-white hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-xs font-bold border border-slate-200 flex items-center justify-center">
-              ✕
-            </button>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function copyRestockList() {
-      const needed = Object.values(appData.inventory).filter(i =>
-        ZONES[i.zone].mode === 'count' ? i.qty <= 1 : !i.inStock
-      );
+      const needed = Object.values(appData.inventory).filter(isItemNeeded);
       if (!needed.length) return alert('Nothing on your restock list!');
-      const text = 'Grocery Restock List:\n' + needed.map(i => `- ${i.name} (${ZONES[i.zone].label})`).join('\n');
+      const text = 'Grocery Restock List:\n' + needed.map(i => {
+        const pct = getItemPct(i);
+        const note = ZONES[i.zone].mode === 'count' ? `${i.qty || 0} left` : (pct > 0 ? `${pct}% left` : 'Out');
+        return `- ${i.name} (${ZONES[i.zone].label} — ${note})`;
+      }).join('\n');
       navigator.clipboard.writeText(text);
       alert('Copied grocery list to clipboard!');
     }
@@ -845,8 +960,8 @@
               <span class="text-xs text-slate-500 ml-2">${r.date || ''}</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-sm font-bold text-emerald-600">$${Number(r.total || 0).toFixed(2)}</span>
-              <button onclick="openEditReceiptModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 border border-slate-200">
+              <span class="text-sm font-extrabold text-emerald-600">$${Number(r.total || 0).toFixed(2)}</span>
+              <button onclick="openEditReceiptModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-xs font-bold text-sky-800 border border-sky-200">
                 ✏️ Edit
               </button>
               <button onclick="deleteReceipt('${r.id}')" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-xs font-bold flex items-center justify-center" title="Delete receipt record">✕</button>
@@ -855,7 +970,7 @@
           <div class="flex flex-wrap gap-1.5 pt-1">
             ${(r.items || []).map(it => `
               <span class="px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] text-slate-700">
-                ${it.qty > 1 ? `${it.qty}x ` : ''}${escapeHtml(it.name)} <span class="text-slate-400">(${ZONES[it.zone]?.label.split(' ')[0] || ''})</span>
+                ${it.qty > 1 ? `${it.qty}x ` : ''}${escapeHtml(it.name)} <span class="text-slate-400">(${ZONES[it.zone]?.short || ''})</span>
               </span>
             `).join('')}
           </div>
@@ -899,11 +1014,12 @@
 Rules:
 1. EXCLUDE non-grocery items (clothing, leggings, pajamas, dresses, tops, bandages/first-aid, electronics, hardware).
 2. Expand abbreviated store codes into clean, readable grocery names (e.g., "KS ORG EGGS" -> "Kirkland Organic Eggs", "KS FRNCH FRY" -> "Kirkland French Fries", "KS CHS PIZZA" -> "Kirkland Cheese Pizza").
-3. Subtract instant coupon/rebate lines (lines ending in "-" like "/1920744 3.00-" or "/2046227 2.50-") directly from the matching item's price so each item has its net price.
-4. If a Costco barcode like 21149101006552612102039 is present, extract the YYMMDD date (261210 -> 2026-12-10).
-5. Use clean store names (e.g. "Costco", not "Costco Wholesale").
-6. Calculate "total" as the sum of the net grocery items extracted.
-7. Assign each item to ONLY one of these exact zone keys:
+3. Detect multi-pack unit counts when obvious on wholesale items (e.g., Costco milk packs -> qty 3 if 3-pack, Creme Brulee 8-pack -> qty 8) while keeping the item's total line price in "price".
+4. Subtract instant coupon/rebate lines (lines ending in "-" like "/1920744 3.00-" or "/2046227 2.50-") directly from the matching item's price so each item has its net price.
+5. If a Costco barcode like 21149101006552612102039 is present, extract the YYMMDD date (261210 -> 2026-12-10).
+6. Use clean, standardized store names (e.g. "Costco", not "Costco Wholesale").
+7. Calculate "total" as the sum of the net grocery items extracted.
+8. Assign each item to ONLY one of these exact zone keys:
    - "deep_freezer" (bulk frozen meats, frozen fries, frozen pizza, frozen breads/naan, frozen meals)
    - "fridge_freezer" (everyday frozen veggies, frozen fruit, ice cream, ice)
    - "fridge" (milk, half & half, eggs, yogurt, cheese, fresh fruit/berries, lemons, creme brulee, fresh meat, condiments)
@@ -1107,7 +1223,7 @@ Return ONLY raw JSON matching this schema:
           <option value="upstairs_pantry" ${item.zone === 'upstairs_pantry' ? 'selected' : ''}>Upstairs Pantry</option>
           <option value="downstairs_pantry" ${item.zone === 'downstairs_pantry' ? 'selected' : ''}>Downstairs Pantry</option>
         </select>
-        <input type="number" class="rev-qty col-span-1 bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-xs text-slate-900 text-center" value="${item.qty || 1}" min="1" />
+        <input type="number" title="Pack / Unit Qty" class="rev-qty col-span-1 bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-xs text-slate-900 text-center" value="${item.qty || 1}" min="1" />
         <input type="number" step="0.01" class="rev-price col-span-2 bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-xs text-slate-900" placeholder="$" value="${item.price !== '' && item.price !== undefined ? Number(item.price).toFixed(2) : ''}" />
         <button type="button" onclick="removeReviewRow(this)" title="Delete line" class="col-span-1 h-7 rounded-lg bg-white hover:bg-rose-100 text-slate-400 hover:text-rose-700 text-xs font-bold border border-slate-200 flex items-center justify-center">✕</button>
       `;
@@ -1230,7 +1346,7 @@ Return ONLY raw JSON matching this schema:
           labels: stores.length ? stores : ['No Data'],
           datasets: [{
             data: storeVals.length ? storeVals : [1],
-            backgroundColor: ['#0284c7', '#059669', '#d97706', '#7c3aed', '#e11d48', '#4f46e5'],
+            backgroundColor: ['#4f46e5', '#059669', '#0284c7', '#d97706', '#e11d48', '#7c3aed'],
             borderWidth: 0
           }]
         },
@@ -1308,22 +1424,23 @@ Return ONLY raw JSON matching this schema:
       const btn = document.getElementById('btnRunAi');
       btn.disabled = true;
       btn.textContent = 'Analyzing...';
-      outEl.textContent = 'Reviewing your freezer inventory, thawing queue, pantry stock, and spending habits...';
+      outEl.textContent = 'Reviewing your freezer inventory, thawing queue, low percentage items, and spending habits...';
 
       try {
         const summaryPayload = {
           inventory: Object.values(appData.inventory),
           thawingInFridge: appData.thawing,
+          lowOrOutList: Object.values(appData.inventory).filter(isItemNeeded),
           recentReceipts: appData.receipts.slice(-15),
           frequencyStats: computeFrequencyStats().slice(0, 25)
         };
 
-        const prompt = `You are a practical household kitchen & grocery cost analyst. Analyze this household's current inventory (Deep Freezer, Fridge Freezer, Fridge, Upstairs Pantry, Downstairs Pantry), items currently thawing in the fridge, and recent grocery receipt history.
+        const prompt = `You are a practical household kitchen & grocery cost analyst. Analyze this household's current inventory (Deep Freezer, Fridge Freezer, Fridge, Upstairs Pantry, Downstairs Pantry), items currently thawing in the fridge, items running low (<=25% remaining), and recent grocery receipt history.
 
 Provide a crisp, actionable breakdown with 3 short sections:
 1. 💰 **Spending & Cost Insights:** Store patterns, biggest spend drivers, and any price/frequency observations.
 2. 🍽️ **Use-First Meal Ideas:** 3 practical meal ideas prioritizing what is currently thawing in the fridge or stocked in the freezers/pantry so nothing goes to waste.
-3. 🛒 **Smart Restock & Waste Alerts:** Items running low in the freezers or overdue based on purchase frequency.
+3. 🛒 **Smart Restock & Waste Alerts:** Items running low in percentage or freezer count, or overdue based on purchase frequency.
 
 Data:
 ${JSON.stringify(summaryPayload)}`;
@@ -1412,36 +1529,25 @@ ${JSON.stringify(summaryPayload)}`;
       if (!confirm('Load sample freezer, pantry, and receipt data to test the app?')) return;
       appData = {
         inventory: {
-          'brownnaan__deep_freezer': { id: 'brownnaan__deep_freezer', name: 'Brown Naan (Bags)', zone: 'deep_freezer', qty: 4, inStock: true, lastBought: '2026-12-05', lastPrice: 6.99 },
-          'chickenbreast__deep_freezer': { id: 'chickenbreast__deep_freezer', name: 'Chicken Breast (Bags)', zone: 'deep_freezer', qty: 3, inStock: true, lastBought: '2026-12-12', lastPrice: 18.49 },
-          'lambroast__deep_freezer': { id: 'lambroast__deep_freezer', name: 'Lamb Roast (Bags)', zone: 'deep_freezer', qty: 2, inStock: true, lastBought: '2026-11-28', lastPrice: 24.99 },
-          'frozenpeas__fridge_freezer': { id: 'frozenpeas__fridge_freezer', name: 'Frozen Green Peas', zone: 'fridge_freezer', qty: 2, inStock: true, lastBought: '2026-12-12', lastPrice: 2.49 },
-          'croissants__fridge_freezer': { id: 'croissants__fridge_freezer', name: 'Butter Croissants (Box)', zone: 'fridge_freezer', qty: 1, inStock: true, lastBought: '2026-12-05', lastPrice: 8.99 },
-          'wholemilk__fridge': { id: 'wholemilk__fridge', name: 'Whole Milk', zone: 'fridge', qty: 1, inStock: true, lastBought: '2026-12-12', lastPrice: 3.89 },
-          'greekyogurt__fridge': { id: 'greekyogurt__fridge', name: 'Greek Yogurt', zone: 'fridge', qty: 1, inStock: true, lastBought: '2026-12-12', lastPrice: 5.49 },
-          'eggs__fridge': { id: 'eggs__fridge', name: 'Pasture Eggs (18ct)', zone: 'fridge', qty: 1, inStock: false, lastBought: '2026-11-30', lastPrice: 6.29 },
-          'oliveoil__upstairs_pantry': { id: 'oliveoil__upstairs_pantry', name: 'Extra Virgin Olive Oil', zone: 'upstairs_pantry', qty: 1, inStock: true, lastBought: '2026-11-18', lastPrice: 14.99 },
-          'basmatirice__downstairs_pantry': { id: 'basmatirice__downstairs_pantry', name: 'Basmati Rice (20lb Bag)', zone: 'downstairs_pantry', qty: 1, inStock: true, lastBought: '2026-11-18', lastPrice: 22.99 }
+          'brownnaan__deep_freezer': { id: 'brownnaan__deep_freezer', name: 'Brown Naan (Bags)', zone: 'deep_freezer', qty: 4, pctLeft: 100, inStock: true, lastBought: '2026-12-05', lastPrice: 6.99 },
+          'chickenbreast__deep_freezer': { id: 'chickenbreast__deep_freezer', name: 'Chicken Breast (Bags)', zone: 'deep_freezer', qty: 3, pctLeft: 100, inStock: true, lastBought: '2026-12-12', lastPrice: 18.49 },
+          'frozenpeas__fridge_freezer': { id: 'frozenpeas__fridge_freezer', name: 'Frozen Green Peas', zone: 'fridge_freezer', qty: 2, pctLeft: 100, inStock: true, lastBought: '2026-12-12', lastPrice: 2.49 },
+          'wholemilk__fridge': { id: 'wholemilk__fridge', name: 'Whole Milk (Half Gallon)', zone: 'fridge', qty: 3, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPrice: 11.79 },
+          'cremebrulee__fridge': { id: 'cremebrulee__fridge', name: 'Creme Brulee (Jars)', zone: 'fridge', qty: 8, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPrice: 7.99 },
+          'greekyogurt__fridge': { id: 'greekyogurt__fridge', name: 'Greek Yogurt', zone: 'fridge', qty: 1, pctLeft: 20, inStock: true, lastBought: '2026-12-05', lastPrice: 5.49 },
+          'orangejuice__fridge': { id: 'orangejuice__fridge', name: 'Orange Juice', zone: 'fridge', qty: 1, pctLeft: 20, inStock: true, lastBought: '2026-12-05', lastPrice: 4.99 },
+          'oliveoil__upstairs_pantry': { id: 'oliveoil__upstairs_pantry', name: 'Extra Virgin Olive Oil', zone: 'upstairs_pantry', qty: 1, pctLeft: 50, inStock: true, lastBought: '2026-11-18', lastPrice: 14.99 },
+          'basmatirice__downstairs_pantry': { id: 'basmatirice__downstairs_pantry', name: 'Basmati Rice (20lb Bag)', zone: 'downstairs_pantry', qty: 1, pctLeft: 75, inStock: true, lastBought: '2026-11-18', lastPrice: 22.99 }
         },
         thawing: [
           { id: 'thaw_demo_1', name: 'Chicken Breast (Bags)', fromZone: 'deep_freezer', movedAt: new Date(Date.now() - 86400000).toISOString() }
         ],
         receipts: [
           {
-            id: 'rec_demo_1', store: 'Costco', date: '2026-11-18', total: 142.50,
+            id: 'rec_demo_1', store: 'Costco', date: '2026-12-10', total: 19.78,
             items: [
-              { name: 'Basmati Rice (20lb Bag)', qty: 1, price: 22.99, zone: 'downstairs_pantry' },
-              { name: 'Chicken Breast (Bags)', qty: 2, price: 36.98, zone: 'deep_freezer' },
-              { name: 'Extra Virgin Olive Oil', qty: 1, price: 14.99, zone: 'upstairs_pantry' }
-            ]
-          },
-          {
-            id: 'rec_demo_2', store: "Woodman's", date: '2026-12-12', total: 88.35,
-            items: [
-              { name: 'Chicken Breast (Bags)', qty: 1, price: 18.49, zone: 'deep_freezer' },
-              { name: 'Whole Milk', qty: 1, price: 3.89, zone: 'fridge' },
-              { name: 'Greek Yogurt', qty: 1, price: 5.49, zone: 'fridge' },
-              { name: 'Frozen Green Peas', qty: 2, price: 4.98, zone: 'fridge_freezer' }
+              { name: 'Whole Milk (Half Gallon)', qty: 3, price: 11.79, zone: 'fridge' },
+              { name: 'Creme Brulee (Jars)', qty: 8, price: 7.99, zone: 'fridge' }
             ]
           }
         ]
