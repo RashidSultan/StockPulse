@@ -15,6 +15,9 @@
 </head>
 <body class="min-h-screen pb-24 text-slate-900">
 
+  <!-- Datalist of existing item names for fast de-duplication -->
+  <datalist id="existingItemsList"></datalist>
+
   <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3">
     <div class="max-w-5xl mx-auto flex items-center justify-between">
@@ -129,7 +132,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold text-slate-900">Receipt History</h2>
-          <p class="text-xs text-slate-500">Grocery records only — zero receipt photos are ever stored</p>
+          <p class="text-xs text-slate-500">Tap Edit on any receipt to fix store names (e.g. Costco) or items</p>
         </div>
         <button onclick="openScanModal()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
           + Add Receipt
@@ -218,12 +221,12 @@
     </section>
   </main>
 
-  <!-- ==================== SCAN / PASTE RECEIPT MODAL ==================== -->
+  <!-- ==================== SCAN / PASTE / EDIT RECEIPT MODAL ==================== -->
   <div id="scanModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white border border-slate-200 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Add Grocery Receipt</h3>
+          <h3 id="scanModalTitle" class="text-base font-bold text-slate-900">Add Grocery Receipt</h3>
           <p class="text-[11px] text-emerald-700 font-medium">🔒 Photos are processed in RAM only & immediately wiped</p>
         </div>
         <button onclick="closeScanModal()" class="text-slate-400 hover:text-slate-800 text-xl px-2">✕</button>
@@ -265,12 +268,13 @@
           <div class="text-xs text-slate-500">Filtering non-food items, applying coupons & assigning storage zones</div>
         </div>
 
-        <!-- Step 2: Review Extracted Items -->
+        <!-- Step 2: Review or Edit Extracted Items -->
         <div id="scanStepReview" class="hidden space-y-4">
           <div class="grid grid-cols-3 gap-2.5">
             <div>
               <label class="block text-[11px] text-slate-500 mb-1">Store</label>
-              <input type="text" id="recStore" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" placeholder="e.g. Costco" />
+              <input type="text" id="recStore" list="existingStoresList" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" placeholder="e.g. Costco" />
+              <datalist id="existingStoresList"></datalist>
             </div>
             <div>
               <label class="block text-[11px] text-slate-500 mb-1">Date</label>
@@ -283,8 +287,11 @@
           </div>
 
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700">Extracted Grocery Items & Zones</span>
-            <button onclick="addReviewRow()" class="text-xs text-emerald-700 hover:underline font-semibold">+ Add Row</button>
+            <span class="text-xs font-bold text-slate-700">Items (type/pick existing name to avoid duplicates, ✕ to remove)</span>
+            <div class="flex items-center gap-3">
+              <button onclick="recalcTotalFromRows()" class="text-xs text-sky-700 hover:underline font-semibold">Sum Items</button>
+              <button onclick="addReviewRow()" class="text-xs text-emerald-700 hover:underline font-semibold">+ Add Row</button>
+            </div>
           </div>
 
           <div id="reviewItemsContainer" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
@@ -292,10 +299,10 @@
       </div>
 
       <div id="scanModalFooter" class="hidden px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-between items-center gap-2">
-        <button onclick="openScanModal()" class="text-xs text-slate-500 hover:text-slate-900">← Back</button>
+        <button id="btnScanBack" onclick="openScanModal()" class="text-xs text-slate-500 hover:text-slate-900">← Back</button>
         <div class="flex gap-2">
           <button onclick="closeScanModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700">Cancel</button>
-          <button onclick="confirmAndSaveReceipt()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+          <button id="btnConfirmReceipt" onclick="confirmAndSaveReceipt()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
             Confirm & Update Inventory
           </button>
         </div>
@@ -313,7 +320,7 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs text-slate-600 mb-1">Item Name</label>
-          <input type="text" id="manItemName" placeholder="e.g. Brown Naan, Chicken Breast, Olive Oil" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900" />
+          <input type="text" id="manItemName" list="existingItemsList" placeholder="e.g. Whole Milk, Brown Naan, Chicken Breast" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -387,10 +394,9 @@
     // =========================================================================
     const APP_CONFIG = {
       geminiModel: "gemini-3.5-flash-lite",
-      geminiApiKey: "", // Paste your Gemini API key here (protected by rashidsultan.github.io/* referrer rule)
+      geminiApiKey: "",
       roomId: "temuri-home-2026",
       firebaseConfig: {
-        // Paste your rst-prod-sync firebaseConfig properties below:
         // apiKey: "",
         // authDomain: "rst-prod-sync.firebaseapp.com",
         // databaseURL: "https://rst-prod-sync-default-rtdb.firebaseio.com",
@@ -434,6 +440,7 @@
     };
 
     let currentZone = 'deep_freezer';
+    let editingReceiptId = null;
     let appData = {
       inventory: {},
       thawing: [],
@@ -534,8 +541,9 @@
       renderInventory();
     }
 
-    // ==================== RENDER INVENTORY & THAWING ====================
+    // ==================== RENDER ALL ====================
     function renderAll() {
+      refreshSuggestionsLists();
       updateZoneCounts();
       renderThawing();
       renderInventory();
@@ -544,6 +552,29 @@
       if (!document.getElementById('view-analytics').classList.contains('hidden')) {
         renderAnalytics();
       }
+    }
+
+    function normalizeName(str) {
+      return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function refreshSuggestionsLists() {
+      const names = new Set();
+      Object.values(appData.inventory || {}).forEach(it => {
+        if (it && it.name) names.add(it.name.trim());
+      });
+      (appData.receipts || []).forEach(r => {
+        (r.items || []).forEach(it => {
+          if (it && it.name) names.add(it.name.trim());
+        });
+      });
+      document.getElementById('existingItemsList').innerHTML = [...names].sort().map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+
+      const stores = new Set(['Costco', "Woodman's", "Trader Joe's", 'Target', 'Aldi']);
+      (appData.receipts || []).forEach(r => {
+        if (r && r.store) stores.add(r.store.trim());
+      });
+      document.getElementById('existingStoresList').innerHTML = [...stores].sort().map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
     }
 
     function updateZoneCounts() {
@@ -718,30 +749,38 @@
       const item = appData.inventory[id];
       if (!item) return;
       item.inStock = false;
-      upsertInventoryItem(item.name, 'upstairs_pantry', 1, item.lastBought, item.lastPrice);
+      upsertInventoryItem(item.name, 'upstairs_pantry', 1, item.lastBought, item.lastPrice, false);
       persistState();
     }
 
-    function upsertInventoryItem(name, zone, qty, dateStr, price) {
+    // Smart de-duplicating upsert: matches normalized names in the same zone
+    // and keeps the existing canonical display name so duplicates aren't created.
+    function upsertInventoryItem(name, zone, qty, dateStr, price, addQty = true) {
       const cleanName = name.trim();
-      const norm = cleanName.toLowerCase().replace(/[^a-z0-9]/g, '');
-      const id = `${norm}__${zone}`;
-      const existing = appData.inventory[id];
+      const norm = normalizeName(cleanName);
+      if (!norm) return;
+
+      const targetId = `${norm}__${zone}`;
+      const existing = appData.inventory[targetId];
+      const canonicalName = existing ? existing.name : cleanName;
 
       if (ZONES[zone].mode === 'count') {
-        appData.inventory[id] = {
-          id,
-          name: existing ? existing.name : cleanName,
+        const nextQty = existing
+          ? (addQty ? (existing.qty || 0) + (Number(qty) || 1) : Math.max(existing.qty || 0, Number(qty) || 1))
+          : (Number(qty) || 1);
+        appData.inventory[targetId] = {
+          id: targetId,
+          name: canonicalName,
           zone,
-          qty: (existing ? (existing.qty || 0) : 0) + (Number(qty) || 1),
+          qty: nextQty,
           inStock: true,
           lastBought: dateStr || existing?.lastBought || '',
           lastPrice: price || existing?.lastPrice || 0
         };
       } else {
-        appData.inventory[id] = {
-          id,
-          name: existing ? existing.name : cleanName,
+        appData.inventory[targetId] = {
+          id: targetId,
+          name: canonicalName,
           zone,
           qty: 1,
           inStock: true,
@@ -800,14 +839,17 @@
       }
       container.innerHTML = sorted.map(r => `
         <div class="card-light rounded-2xl p-4 space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <div>
               <span class="text-sm font-bold text-slate-900">${escapeHtml(r.store || 'Grocery Store')}</span>
               <span class="text-xs text-slate-500 ml-2">${r.date || ''}</span>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
               <span class="text-sm font-bold text-emerald-600">$${Number(r.total || 0).toFixed(2)}</span>
-              <button onclick="deleteReceipt('${r.id}')" class="text-xs text-slate-400 hover:text-rose-600 font-bold" title="Delete receipt record">✕</button>
+              <button onclick="openEditReceiptModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 border border-slate-200">
+                ✏️ Edit
+              </button>
+              <button onclick="deleteReceipt('${r.id}')" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-xs font-bold flex items-center justify-center" title="Delete receipt record">✕</button>
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5 pt-1">
@@ -819,6 +861,31 @@
           </div>
         </div>
       `).join('');
+    }
+
+    function openEditReceiptModal(receiptId) {
+      const rec = appData.receipts.find(r => r.id === receiptId);
+      if (!rec) return;
+      editingReceiptId = receiptId;
+      refreshSuggestionsLists();
+      document.getElementById('scanModalTitle').textContent = 'Edit Receipt';
+      document.getElementById('btnScanBack').classList.add('hidden');
+      document.getElementById('btnConfirmReceipt').textContent = 'Save Receipt Changes';
+      document.getElementById('scanStepUpload').classList.add('hidden');
+      document.getElementById('scanStepLoading').classList.add('hidden');
+      document.getElementById('scanStepReview').classList.remove('hidden');
+      document.getElementById('scanModalFooter').classList.remove('hidden');
+
+      document.getElementById('recStore').value = rec.store || '';
+      document.getElementById('recDate').value = rec.date || '';
+      document.getElementById('recTotal').value = rec.total ? Number(rec.total).toFixed(2) : '0.00';
+
+      const container = document.getElementById('reviewItemsContainer');
+      container.innerHTML = '';
+      (rec.items || []).forEach(it => addReviewRow(it));
+      if (!rec.items || rec.items.length === 0) addReviewRow();
+
+      document.getElementById('scanModal').classList.remove('hidden');
     }
 
     function deleteReceipt(id) {
@@ -834,8 +901,9 @@ Rules:
 2. Expand abbreviated store codes into clean, readable grocery names (e.g., "KS ORG EGGS" -> "Kirkland Organic Eggs", "KS FRNCH FRY" -> "Kirkland French Fries", "KS CHS PIZZA" -> "Kirkland Cheese Pizza").
 3. Subtract instant coupon/rebate lines (lines ending in "-" like "/1920744 3.00-" or "/2046227 2.50-") directly from the matching item's price so each item has its net price.
 4. If a Costco barcode like 21149101006552612102039 is present, extract the YYMMDD date (261210 -> 2026-12-10).
-5. Calculate "total" as the sum of the net grocery items extracted.
-6. Assign each item to ONLY one of these exact zone keys:
+5. Use clean store names (e.g. "Costco", not "Costco Wholesale").
+6. Calculate "total" as the sum of the net grocery items extracted.
+7. Assign each item to ONLY one of these exact zone keys:
    - "deep_freezer" (bulk frozen meats, frozen fries, frozen pizza, frozen breads/naan, frozen meals)
    - "fridge_freezer" (everyday frozen veggies, frozen fruit, ice cream, ice)
    - "fridge" (milk, half & half, eggs, yogurt, cheese, fresh fruit/berries, lemons, creme brulee, fresh meat, condiments)
@@ -853,6 +921,11 @@ Return ONLY raw JSON matching this schema:
 }`;
 
     function openScanModal() {
+      editingReceiptId = null;
+      refreshSuggestionsLists();
+      document.getElementById('scanModalTitle').textContent = 'Add Grocery Receipt';
+      document.getElementById('btnScanBack').classList.remove('hidden');
+      document.getElementById('btnConfirmReceipt').textContent = 'Confirm & Update Inventory';
       document.getElementById('receiptFileInput').value = '';
       document.getElementById('receiptPasteText').value = '';
       document.getElementById('scanStepUpload').classList.remove('hidden');
@@ -863,11 +936,13 @@ Return ONLY raw JSON matching this schema:
     }
 
     function closeScanModal() {
+      editingReceiptId = null;
       document.getElementById('receiptFileInput').value = '';
       document.getElementById('scanModal').classList.add('hidden');
     }
 
     function startManualReceiptEntry() {
+      editingReceiptId = null;
       document.getElementById('scanStepUpload').classList.add('hidden');
       document.getElementById('scanStepReview').classList.remove('hidden');
       document.getElementById('scanModalFooter').classList.remove('hidden');
@@ -1024,7 +1099,7 @@ Return ONLY raw JSON matching this schema:
       const row = document.createElement('div');
       row.className = 'review-row grid grid-cols-12 gap-1.5 items-center bg-slate-50 p-2 rounded-xl border border-slate-200';
       row.innerHTML = `
-        <input type="text" class="rev-name col-span-5 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-900" placeholder="Item name" value="${escapeHtml(item.name || '')}" />
+        <input type="text" list="existingItemsList" class="rev-name col-span-4 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-900" placeholder="Item name" value="${escapeHtml(item.name || '')}" />
         <select class="rev-zone col-span-4 bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-[11px] text-slate-900">
           <option value="deep_freezer" ${item.zone === 'deep_freezer' ? 'selected' : ''}>Deep Freezer</option>
           <option value="fridge_freezer" ${item.zone === 'fridge_freezer' ? 'selected' : ''}>Fridge Freezer</option>
@@ -1034,8 +1109,23 @@ Return ONLY raw JSON matching this schema:
         </select>
         <input type="number" class="rev-qty col-span-1 bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-xs text-slate-900 text-center" value="${item.qty || 1}" min="1" />
         <input type="number" step="0.01" class="rev-price col-span-2 bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-xs text-slate-900" placeholder="$" value="${item.price !== '' && item.price !== undefined ? Number(item.price).toFixed(2) : ''}" />
+        <button type="button" onclick="removeReviewRow(this)" title="Delete line" class="col-span-1 h-7 rounded-lg bg-white hover:bg-rose-100 text-slate-400 hover:text-rose-700 text-xs font-bold border border-slate-200 flex items-center justify-center">✕</button>
       `;
       container.appendChild(row);
+    }
+
+    function removeReviewRow(btn) {
+      const row = btn.closest('.review-row');
+      if (row) row.remove();
+      recalcTotalFromRows();
+    }
+
+    function recalcTotalFromRows() {
+      let sum = 0;
+      document.querySelectorAll('.review-row').forEach(r => {
+        sum += parseFloat(r.querySelector('.rev-price').value) || 0;
+      });
+      document.getElementById('recTotal').value = sum.toFixed(2);
     }
 
     function confirmAndSaveReceipt() {
@@ -1053,22 +1143,30 @@ Return ONLY raw JSON matching this schema:
         if (name) {
           items.push({ name, zone, qty, price });
           sumPrices += price;
-          upsertInventoryItem(name, zone, qty, date, price);
         }
       });
 
-      if (items.length === 0) return alert('Please add at least one item.');
+      if (items.length === 0) return alert('Please keep at least one item.');
 
       const enteredTotal = parseFloat(document.getElementById('recTotal').value);
-      const total = !isNaN(enteredTotal) && enteredTotal > 0 ? enteredTotal : sumPrices;
+      const total = !isNaN(enteredTotal) && enteredTotal >= 0 ? enteredTotal : sumPrices;
 
-      appData.receipts.push({
-        id: 'rec_' + Date.now(),
-        store,
-        date,
-        total,
-        items
-      });
+      if (editingReceiptId) {
+        const idx = appData.receipts.findIndex(r => r.id === editingReceiptId);
+        if (idx !== -1) {
+          appData.receipts[idx] = { ...appData.receipts[idx], store, date, total, items };
+        }
+        items.forEach(it => upsertInventoryItem(it.name, it.zone, it.qty, date, it.price, false));
+      } else {
+        appData.receipts.push({
+          id: 'rec_' + Date.now(),
+          store,
+          date,
+          total,
+          items
+        });
+        items.forEach(it => upsertInventoryItem(it.name, it.zone, it.qty, date, it.price, true));
+      }
 
       persistState();
       closeScanModal();
@@ -1098,7 +1196,7 @@ Return ONLY raw JSON matching this schema:
       receipts.forEach(r => {
         const m = (r.date || 'Unknown').slice(0, 7);
         byMonth[m] = (byMonth[m] || 0) + (Number(r.total) || 0);
-        const s = r.store || 'Other';
+        const s = (r.store || 'Other').trim();
         byStore[s] = (byStore[s] || 0) + (Number(r.total) || 0);
       });
 
@@ -1147,7 +1245,8 @@ Return ONLY raw JSON matching this schema:
       const map = {};
       (appData.receipts || []).forEach(r => {
         (r.items || []).forEach(it => {
-          const key = it.name.trim().toLowerCase();
+          const key = normalizeName(it.name);
+          if (!key) return;
           if (!map[key]) {
             map[key] = { name: it.name.trim(), dates: [], prices: [], count: 0, totalSpent: 0 };
           }
@@ -1251,6 +1350,7 @@ ${JSON.stringify(summaryPayload)}`;
 
     // ==================== MANUAL ADD & SETTINGS MODALS ====================
     function openManualAddModal() {
+      refreshSuggestionsLists();
       document.getElementById('manItemName').value = '';
       document.getElementById('manItemZone').value = currentZone;
       document.getElementById('manItemQty').value = 1;
@@ -1266,7 +1366,7 @@ ${JSON.stringify(summaryPayload)}`;
       const zone = document.getElementById('manItemZone').value;
       const qty = parseInt(document.getElementById('manItemQty').value, 10) || 1;
       if (!name) return alert('Enter an item name.');
-      upsertInventoryItem(name, zone, qty, new Date().toISOString().slice(0, 10), 0);
+      upsertInventoryItem(name, zone, qty, new Date().toISOString().slice(0, 10), 0, true);
       persistState();
       closeManualAddModal();
     }
