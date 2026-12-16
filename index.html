@@ -7,32 +7,31 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    body { background-color: #0f172a; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .glass { background: rgba(30, 41, 59, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.15); }
+    body { background-color: #f8fafc; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .card-light { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    input, select, textarea { color-scheme: dark; }
   </style>
 </head>
-<body class="min-h-screen pb-24">
+<body class="min-h-screen pb-24 text-slate-900">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 glass border-b border-slate-800 px-4 py-3">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3">
     <div class="max-w-5xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-lg">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
           SP
         </div>
         <div>
-          <h1 class="text-lg font-bold tracking-tight text-white leading-tight">StockPulse</h1>
-          <p id="syncStatus" class="text-[11px] text-slate-400">Initializing...</p>
+          <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-tight">StockPulse</h1>
+          <p id="syncStatus" class="text-[11px] text-slate-500">Initializing...</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="openScanModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition">
+        <button onclick="openScanModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition">
           <span>🧾</span><span>Add Receipt</span>
         </button>
-        <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700" title="Settings">
+        <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" title="Settings">
           ⚙️
         </button>
       </div>
@@ -41,17 +40,17 @@
 
   <!-- Main Navigation Tabs -->
   <nav class="max-w-5xl mx-auto px-4 pt-4">
-    <div class="grid grid-cols-4 gap-1.5 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800">
-      <button onclick="switchMainTab('inventory')" id="tab-inventory" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-white shadow">
+    <div class="grid grid-cols-4 gap-1.5 bg-slate-200/75 p-1.5 rounded-2xl border border-slate-200">
+      <button onclick="switchMainTab('inventory')" id="tab-inventory" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm">
         🧊 Inventory
       </button>
-      <button onclick="switchMainTab('restock')" id="tab-restock" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white">
-        🛒 Out / List <span id="restockBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500/20 text-rose-300 hidden">0</span>
+      <button onclick="switchMainTab('restock')" id="tab-restock" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
+        🛒 Out / List <span id="restockBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-100 text-rose-700 font-bold hidden">0</span>
       </button>
-      <button onclick="switchMainTab('receipts')" id="tab-receipts" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white">
+      <button onclick="switchMainTab('receipts')" id="tab-receipts" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
         🧾 Receipts
       </button>
-      <button onclick="switchMainTab('analytics')" id="tab-analytics" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white">
+      <button onclick="switchMainTab('analytics')" id="tab-analytics" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
         📊 Stats & AI
       </button>
     </div>
@@ -64,46 +63,46 @@
     <section id="view-inventory" class="space-y-4">
 
       <!-- Thawing in Fridge Alert Box -->
-      <div id="thawingBox" class="hidden glass rounded-2xl p-4 border-amber-500/40 bg-amber-950/20">
+      <div id="thawingBox" class="hidden rounded-2xl p-4 border border-amber-300 bg-amber-50">
         <div class="flex items-center justify-between mb-2.5">
           <div class="flex items-center gap-2">
             <span class="text-lg">❄️➡️🧊</span>
-            <h2 class="text-sm font-bold text-amber-300 uppercase tracking-wider">Thawing in Fridge</h2>
+            <h2 class="text-sm font-bold text-amber-900 uppercase tracking-wider">Thawing in Fridge</h2>
           </div>
-          <span class="text-xs text-amber-200/70">Moved from freezer</span>
+          <span class="text-xs text-amber-800">Moved from freezer</span>
         </div>
         <div id="thawingList" class="space-y-2"></div>
       </div>
 
       <!-- Zone Selector Pills -->
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button onclick="selectZone('deep_freezer')" id="zone-btn-deep_freezer" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40">
+        <button onclick="selectZone('deep_freezer')" id="zone-btn-deep_freezer" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-300">
           🧊 Deep Freezer <span id="count-deep_freezer" class="ml-1 opacity-80">(0)</span>
         </button>
-        <button onclick="selectZone('fridge_freezer')" id="zone-btn-fridge_freezer" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-400 border border-slate-700">
+        <button onclick="selectZone('fridge_freezer')" id="zone-btn-fridge_freezer" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
           ❄️ Fridge Freezer <span id="count-fridge_freezer" class="ml-1 opacity-80">(0)</span>
         </button>
-        <button onclick="selectZone('fridge')" id="zone-btn-fridge" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-400 border border-slate-700">
+        <button onclick="selectZone('fridge')" id="zone-btn-fridge" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
           🥛 Fridge <span id="count-fridge" class="ml-1 opacity-80">(0)</span>
         </button>
-        <button onclick="selectZone('upstairs_pantry')" id="zone-btn-upstairs_pantry" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-400 border border-slate-700">
+        <button onclick="selectZone('upstairs_pantry')" id="zone-btn-upstairs_pantry" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
           🥫 Upstairs Pantry <span id="count-upstairs_pantry" class="ml-1 opacity-80">(0)</span>
         </button>
-        <button onclick="selectZone('downstairs_pantry')" id="zone-btn-downstairs_pantry" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-400 border border-slate-700">
+        <button onclick="selectZone('downstairs_pantry')" id="zone-btn-downstairs_pantry" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
           📦 Downstairs Pantry <span id="count-downstairs_pantry" class="ml-1 opacity-80">(0)</span>
         </button>
       </div>
 
       <!-- Search + Quick Manual Add -->
       <div class="flex gap-2">
-        <input type="text" id="inventorySearch" oninput="renderInventory()" placeholder="Search items in this zone..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
-        <button onclick="openManualAddModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 shrink-0">
+        <input type="text" id="inventorySearch" oninput="renderInventory()" placeholder="Search items in this zone..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600" />
+        <button onclick="openManualAddModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 shrink-0">
           + Add Item
         </button>
       </div>
 
       <!-- Zone Mode Helper Banner -->
-      <div id="zoneHelperText" class="text-xs text-slate-400 px-1"></div>
+      <div id="zoneHelperText" class="text-xs text-slate-500 px-1"></div>
 
       <!-- Zone Items List -->
       <div id="inventoryList" class="space-y-2.5"></div>
@@ -111,13 +110,13 @@
 
     <!-- ==================== RESTOCK / OUT TAB ==================== -->
     <section id="view-restock" class="hidden space-y-4">
-      <div class="glass rounded-2xl p-4">
+      <div class="card-light rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
           <div>
-            <h2 class="text-base font-bold text-white">Out of Stock & Low Freezer Items</h2>
-            <p class="text-xs text-slate-400">Items marked "Out" in Fridge/Pantries or at 0–1 qty in Freezers</p>
+            <h2 class="text-base font-bold text-slate-900">Out of Stock & Low Freezer Items</h2>
+            <p class="text-xs text-slate-500">Items marked "Out" in Fridge/Pantries or at 0–1 qty in Freezers</p>
           </div>
-          <button onclick="copyRestockList()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-400 border border-slate-700">
+          <button onclick="copyRestockList()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-700 border border-emerald-200">
             📋 Copy List
           </button>
         </div>
@@ -129,10 +128,10 @@
     <section id="view-receipts" class="hidden space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-white">Receipt History</h2>
-          <p class="text-xs text-slate-400">Grocery records only — zero receipt photos are ever stored</p>
+          <h2 class="text-base font-bold text-slate-900">Receipt History</h2>
+          <p class="text-xs text-slate-500">Grocery records only — zero receipt photos are ever stored</p>
         </div>
-        <button onclick="openScanModal()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">
+        <button onclick="openScanModal()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
           + Add Receipt
         </button>
       </div>
@@ -144,65 +143,65 @@
 
       <!-- KPI Summary Cards -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="glass rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-400 uppercase font-semibold">This Month</div>
-          <div id="kpiMonthSpend" class="text-xl font-bold text-emerald-400 mt-1">$0.00</div>
+        <div class="card-light rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-500 uppercase font-semibold">This Month</div>
+          <div id="kpiMonthSpend" class="text-xl font-bold text-emerald-600 mt-1">$0.00</div>
         </div>
-        <div class="glass rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-400 uppercase font-semibold">Total Tracked</div>
-          <div id="kpiTotalSpend" class="text-xl font-bold text-white mt-1">$0.00</div>
+        <div class="card-light rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-500 uppercase font-semibold">Total Tracked</div>
+          <div id="kpiTotalSpend" class="text-xl font-bold text-slate-900 mt-1">$0.00</div>
         </div>
-        <div class="glass rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-400 uppercase font-semibold">Avg Receipt</div>
-          <div id="kpiAvgReceipt" class="text-xl font-bold text-sky-400 mt-1">$0.00</div>
+        <div class="card-light rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-500 uppercase font-semibold">Avg Receipt</div>
+          <div id="kpiAvgReceipt" class="text-xl font-bold text-sky-600 mt-1">$0.00</div>
         </div>
-        <div class="glass rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-400 uppercase font-semibold">Receipts Logged</div>
-          <div id="kpiReceiptCount" class="text-xl font-bold text-amber-400 mt-1">0</div>
+        <div class="card-light rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-500 uppercase font-semibold">Receipts Logged</div>
+          <div id="kpiReceiptCount" class="text-xl font-bold text-amber-600 mt-1">0</div>
         </div>
       </div>
 
       <!-- Charts Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="glass rounded-2xl p-4">
-          <h3 class="text-sm font-bold text-white mb-3">Monthly Grocery Spend</h3>
+        <div class="card-light rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Monthly Grocery Spend</h3>
           <div class="h-52"><canvas id="monthlySpendChart"></canvas></div>
         </div>
-        <div class="glass rounded-2xl p-4">
-          <h3 class="text-sm font-bold text-white mb-3">Spend by Store</h3>
+        <div class="card-light rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Spend by Store</h3>
           <div class="h-52"><canvas id="storeSpendChart"></canvas></div>
         </div>
       </div>
 
       <!-- AI Grocery & Cost Analyst -->
-      <div class="glass rounded-2xl p-4 border-indigo-500/30">
+      <div class="card-light rounded-2xl p-4 border-indigo-200">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="text-sm font-bold text-indigo-300 flex items-center gap-1.5">✨ AI Grocery, Cost & Meal Analyst</h3>
-            <p class="text-xs text-slate-400">Analyzes spending trends, purchase frequency, and current freezer/fridge stock</p>
+            <h3 class="text-sm font-bold text-indigo-700 flex items-center gap-1.5">✨ AI Grocery, Cost & Meal Analyst</h3>
+            <p class="text-xs text-slate-500">Analyzes spending trends, purchase frequency, and current freezer/fridge stock</p>
           </div>
-          <button onclick="runAiAnalysis()" id="btnRunAi" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold shadow-lg shadow-indigo-500/20 shrink-0">
+          <button onclick="runAiAnalysis()" id="btnRunAi" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm shrink-0">
             Analyze Stock & Spend
           </button>
         </div>
-        <div id="aiAnalysisOutput" class="text-sm text-slate-300 bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 whitespace-pre-line leading-relaxed">
+        <div id="aiAnalysisOutput" class="text-sm text-slate-700 bg-slate-50 rounded-xl p-3.5 border border-slate-200 whitespace-pre-line leading-relaxed">
           Tap "Analyze Stock & Spend" to get cost insights, restock predictions, and meal ideas based on what's in your freezers and fridge.
         </div>
       </div>
 
       <!-- Purchase Frequency & Price Tracker Table -->
-      <div class="glass rounded-2xl p-4">
+      <div class="card-light rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
           <div>
-            <h3 class="text-sm font-bold text-white">Purchase Frequency & Price History</h3>
-            <p class="text-xs text-slate-400">Automatically calculated from your scanned receipts</p>
+            <h3 class="text-sm font-bold text-slate-900">Purchase Frequency & Price History</h3>
+            <p class="text-xs text-slate-500">Automatically calculated from your scanned receipts</p>
           </div>
-          <input type="text" id="freqSearch" oninput="renderFrequencyTable()" placeholder="Filter items..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-36 sm:w-48" />
+          <input type="text" id="freqSearch" oninput="renderFrequencyTable()" placeholder="Filter items..." class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900 w-36 sm:w-48" />
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead>
-              <tr class="border-b border-slate-800 text-slate-400">
+              <tr class="border-b border-slate-200 text-slate-500">
                 <th class="py-2 pr-2">Item</th>
                 <th class="py-2 px-2">Times Bought</th>
                 <th class="py-2 px-2">Avg Frequency</th>
@@ -211,7 +210,7 @@
                 <th class="py-2 pl-2 text-right">Total Spent</th>
               </tr>
             </thead>
-            <tbody id="frequencyTableBody" class="divide-y divide-slate-800/70"></tbody>
+            <tbody id="frequencyTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
@@ -220,39 +219,39 @@
   </main>
 
   <!-- ==================== SCAN / PASTE RECEIPT MODAL ==================== -->
-  <div id="scanModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+  <div id="scanModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-white">Add Grocery Receipt</h3>
-          <p class="text-[11px] text-emerald-400">🔒 Photos are processed in RAM only & immediately wiped</p>
+          <h3 class="text-base font-bold text-slate-900">Add Grocery Receipt</h3>
+          <p class="text-[11px] text-emerald-700 font-medium">🔒 Photos are processed in RAM only & immediately wiped</p>
         </div>
-        <button onclick="closeScanModal()" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
+        <button onclick="closeScanModal()" class="text-slate-400 hover:text-slate-800 text-xl px-2">✕</button>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4 flex-1">
         <!-- Step 1: Photo OR Paste Text -->
         <div id="scanStepUpload" class="space-y-4">
-          <label class="block border-2 border-dashed border-slate-700 hover:border-emerald-500/60 rounded-2xl p-5 text-center cursor-pointer transition bg-slate-950/50">
+          <label class="block border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-5 text-center cursor-pointer transition bg-slate-50">
             <div class="text-2xl mb-1.5">📸</div>
-            <div class="text-sm font-semibold text-white">Take Photo or Choose Receipt Image</div>
-            <div class="text-xs text-slate-400 mt-1">Supports iPhone camera, PNG, JPEG, WebP, or receipt images</div>
+            <div class="text-sm font-semibold text-slate-900">Take Photo or Choose Receipt Image</div>
+            <div class="text-xs text-slate-500 mt-1">Supports iPhone camera, PNG, JPEG, WebP, or receipt images</div>
             <input type="file" id="receiptFileInput" accept="image/*" onchange="handleReceiptImage(event)" class="hidden" />
           </label>
 
           <div class="relative flex items-center py-1">
-            <div class="flex-grow border-t border-slate-800"></div>
-            <span class="shrink mx-3 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">OR Paste Receipt Text</span>
-            <div class="flex-grow border-t border-slate-800"></div>
+            <div class="flex-grow border-t border-slate-200"></div>
+            <span class="shrink mx-3 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">OR Paste Receipt Text</span>
+            <div class="flex-grow border-t border-slate-200"></div>
           </div>
 
           <div class="space-y-2">
-            <textarea id="receiptPasteText" rows="5" placeholder="Paste open text from a receipt, Costco digital receipt, or grocery order email here..." class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
+            <textarea id="receiptPasteText" rows="5" placeholder="Paste open text from a receipt, Costco digital receipt, or grocery order email here..." class="w-full bg-slate-50 border border-slate-300 rounded-2xl p-3.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600"></textarea>
             <div class="flex items-center justify-between gap-2">
-              <button onclick="startManualReceiptEntry()" class="text-xs text-slate-400 hover:text-emerald-400 underline">
+              <button onclick="startManualReceiptEntry()" class="text-xs text-slate-500 hover:text-emerald-700 underline">
                 Manual blank rows
               </button>
-              <button onclick="handleReceiptText()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-lg shadow-emerald-500/20">
+              <button onclick="handleReceiptText()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
                 ✨ Parse Pasted Text
               </button>
             </div>
@@ -261,42 +260,42 @@
 
         <!-- Loading Spinner -->
         <div id="scanStepLoading" class="hidden py-10 text-center space-y-3">
-          <div class="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <div class="text-sm font-semibold text-white">Reading grocery items with AI...</div>
-          <div class="text-xs text-slate-400">Filtering non-food items, applying coupons & assigning storage zones</div>
+          <div class="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <div class="text-sm font-semibold text-slate-900">Reading grocery items with AI...</div>
+          <div class="text-xs text-slate-500">Filtering non-food items, applying coupons & assigning storage zones</div>
         </div>
 
         <!-- Step 2: Review Extracted Items -->
         <div id="scanStepReview" class="hidden space-y-4">
           <div class="grid grid-cols-3 gap-2.5">
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Store</label>
-              <input type="text" id="recStore" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" placeholder="e.g. Costco" />
+              <label class="block text-[11px] text-slate-500 mb-1">Store</label>
+              <input type="text" id="recStore" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" placeholder="e.g. Costco" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Date</label>
-              <input type="date" id="recDate" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+              <label class="block text-[11px] text-slate-500 mb-1">Date</label>
+              <input type="date" id="recDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Grocery Total ($)</label>
-              <input type="number" step="0.01" id="recTotal" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+              <label class="block text-[11px] text-slate-500 mb-1">Grocery Total ($)</label>
+              <input type="number" step="0.01" id="recTotal" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
             </div>
           </div>
 
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-300">Extracted Grocery Items & Zones</span>
-            <button onclick="addReviewRow()" class="text-xs text-emerald-400 hover:underline font-semibold">+ Add Row</button>
+            <span class="text-xs font-bold text-slate-700">Extracted Grocery Items & Zones</span>
+            <button onclick="addReviewRow()" class="text-xs text-emerald-700 hover:underline font-semibold">+ Add Row</button>
           </div>
 
           <div id="reviewItemsContainer" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
         </div>
       </div>
 
-      <div id="scanModalFooter" class="hidden px-5 py-3.5 border-t border-slate-800 bg-slate-950/70 flex justify-between items-center gap-2">
-        <button onclick="openScanModal()" class="text-xs text-slate-400 hover:text-white">← Back</button>
+      <div id="scanModalFooter" class="hidden px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-between items-center gap-2">
+        <button onclick="openScanModal()" class="text-xs text-slate-500 hover:text-slate-900">← Back</button>
         <div class="flex gap-2">
-          <button onclick="closeScanModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Cancel</button>
-          <button onclick="confirmAndSaveReceipt()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">
+          <button onclick="closeScanModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700">Cancel</button>
+          <button onclick="confirmAndSaveReceipt()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
             Confirm & Update Inventory
           </button>
         </div>
@@ -305,21 +304,21 @@
   </div>
 
   <!-- ==================== MANUAL ADD ITEM MODAL ==================== -->
-  <div id="manualAddModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-3xl p-5 space-y-4">
+  <div id="manualAddModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Add Item to Zone</h3>
-        <button onclick="closeManualAddModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <h3 class="text-base font-bold text-slate-900">Add Item to Zone</h3>
+        <button onclick="closeManualAddModal()" class="text-slate-400 hover:text-slate-800 text-lg">✕</button>
       </div>
       <div class="space-y-3">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Item Name</label>
-          <input type="text" id="manItemName" placeholder="e.g. Brown Naan, Chicken Breast, Olive Oil" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          <label class="block text-xs text-slate-600 mb-1">Item Name</label>
+          <input type="text" id="manItemName" placeholder="e.g. Brown Naan, Chicken Breast, Olive Oil" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Storage Zone</label>
-            <select id="manItemZone" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+            <label class="block text-xs text-slate-600 mb-1">Storage Zone</label>
+            <select id="manItemZone" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
               <option value="deep_freezer">Deep Freezer</option>
               <option value="fridge_freezer">Fridge Freezer</option>
               <option value="fridge">Fridge</option>
@@ -328,51 +327,51 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Qty (for Freezers)</label>
-            <input type="number" id="manItemQty" value="1" min="1" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+            <label class="block text-xs text-slate-600 mb-1">Qty (for Freezers)</label>
+            <input type="number" id="manItemQty" value="1" min="1" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900" />
           </div>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeManualAddModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Cancel</button>
-        <button onclick="saveManualItem()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">Save Item</button>
+        <button onclick="closeManualAddModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700">Cancel</button>
+        <button onclick="saveManualItem()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Save Item</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== SETTINGS MODAL ==================== -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-lg rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Settings & Cloud Sync</h3>
-        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <h3 class="text-base font-bold text-slate-900">Settings & Cloud Sync</h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-800 text-lg">✕</button>
       </div>
 
       <div class="space-y-3 text-xs">
-        <p class="text-[11px] text-slate-400">You can paste your credentials directly into <code class="text-emerald-400">APP_CONFIG</code> at the top of <code class="text-emerald-400">index.html</code> or override them here per browser.</p>
+        <p class="text-[11px] text-slate-500">You can paste your credentials directly into <code class="text-emerald-700 font-semibold">APP_CONFIG</code> at the top of <code class="text-emerald-700 font-semibold">index.html</code> or override them here per browser.</p>
         <div>
-          <label class="block text-slate-300 font-semibold mb-1">Gemini API Key</label>
-          <input type="password" id="cfgGeminiKey" placeholder="AIzaSy..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <label class="block text-slate-700 font-semibold mb-1">Gemini API Key</label>
+          <input type="password" id="cfgGeminiKey" placeholder="AIzaSy..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900" />
         </div>
 
         <div>
-          <label class="block text-slate-300 font-semibold mb-1">Household Sync Room ID</label>
-          <input type="text" id="cfgRoomId" placeholder="e.g. temuri-home" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <label class="block text-slate-700 font-semibold mb-1">Household Sync Room ID (12+ chars)</label>
+          <input type="text" id="cfgRoomId" placeholder="e.g. temuri-home-2026" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900" />
         </div>
 
         <div>
-          <label class="block text-slate-300 font-semibold mb-1">Firebase Config JSON (from rst-prod-sync)</label>
-          <textarea id="cfgFirebaseJson" rows="4" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"..."}' class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white font-mono text-[11px]"></textarea>
+          <label class="block text-slate-700 font-semibold mb-1">Firebase Config JSON (from rst-prod-sync)</label>
+          <textarea id="cfgFirebaseJson" rows="4" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"..."}' class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-slate-900 font-mono text-[11px]"></textarea>
         </div>
       </div>
 
-      <div class="border-t border-slate-800 pt-3 flex flex-wrap items-center justify-between gap-2">
-        <button onclick="loadSampleData()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-amber-300 border border-slate-700">
+      <div class="border-t border-slate-200 pt-3 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="loadSampleData()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-xs text-amber-800 font-semibold border border-amber-200">
           Load Sample Data
         </button>
         <div class="flex gap-2">
-          <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Close</button>
-          <button onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">Save & Sync</button>
+          <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700">Close</button>
+          <button onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Save & Sync</button>
         </div>
       </div>
     </div>
@@ -387,8 +386,9 @@
     // BUILT-IN CONFIG: Paste your rst-prod-sync & Gemini details right here!
     // =========================================================================
     const APP_CONFIG = {
+      geminiModel: "gemini-3.5-flash-lite",
       geminiApiKey: "", // Paste your Gemini API key here (protected by rashidsultan.github.io/* referrer rule)
-      roomId: "temuri-home",
+      roomId: "temuri-home-2026",
       firebaseConfig: {
         // Paste your rst-prod-sync firebaseConfig properties below:
         // apiKey: "",
@@ -401,12 +401,16 @@
       }
     };
 
+    function getModelName() {
+      return APP_CONFIG.geminiModel || "gemini-3.5-flash-lite";
+    }
+
     function getGeminiKey() {
       return localStorage.getItem('stockpulse_gemini_key') || APP_CONFIG.geminiApiKey || '';
     }
 
     function getRoomId() {
-      return localStorage.getItem('stockpulse_room_id') || APP_CONFIG.roomId || 'temuri-home';
+      return localStorage.getItem('stockpulse_room_id') || APP_CONFIG.roomId || 'temuri-home-2026';
     }
 
     function getFirebaseConfig() {
@@ -422,11 +426,11 @@
 
     // ==================== STATE & ZONES ====================
     const ZONES = {
-      deep_freezer: { label: 'Deep Freezer', mode: 'count', helper: 'Exact count tracked. Tap "-1" when used, or "→ Fridge" to move an item up to thaw.' },
-      fridge_freezer: { label: 'Fridge Freezer', mode: 'count', helper: 'Exact count tracked for everyday freezer items. Tap "→ Fridge" to thaw.' },
-      fridge: { label: 'Fridge', mode: 'status', helper: 'Tracks what is currently in the fridge. Tap status pill to mark Out / Needed.' },
-      upstairs_pantry: { label: 'Upstairs Pantry', mode: 'status', helper: 'Daily pantry items. Tap status pill when something runs out.' },
-      downstairs_pantry: { label: 'Downstairs Pantry', mode: 'status', helper: 'Bulk & backup pantry items. Tap status pill when empty or move upstairs.' }
+      deep_freezer: { label: 'Deep Freezer', mode: 'count', helper: 'Exact count tracked. Tap "-1" when used, "→ Fridge" to thaw, or "✕" to delete.' },
+      fridge_freezer: { label: 'Fridge Freezer', mode: 'count', helper: 'Exact count tracked for everyday freezer items. Tap "→ Fridge" to thaw or "✕" to delete.' },
+      fridge: { label: 'Fridge', mode: 'status', helper: 'Tracks what is currently in the fridge. Tap status pill to mark Out or "✕" to delete.' },
+      upstairs_pantry: { label: 'Upstairs Pantry', mode: 'status', helper: 'Daily pantry items. Tap status pill when out or "✕" to delete.' },
+      downstairs_pantry: { label: 'Downstairs Pantry', mode: 'status', helper: 'Bulk & backup pantry items. Tap status pill when empty or "✕" to delete.' }
     };
 
     let currentZone = 'deep_freezer';
@@ -482,7 +486,7 @@
           firebase.initializeApp(cfg);
         }
         const cleanRoom = roomId.replace(/[^a-zA-Z0-9_-]/g, '');
-        dbRef = firebase.database().ref(`stockpulse/rooms/${cleanRoom}`);
+        dbRef = firebase.database().ref(`stockpulse_rooms/${cleanRoom}`);
         statusEl.textContent = `🟢 Live Sync • Room: ${cleanRoom}`;
 
         dbRef.on('value', (snapshot) => {
@@ -509,9 +513,9 @@
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-${t}`);
         if (t === tab) {
-          btn.className = 'main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-white shadow';
+          btn.className = 'main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm';
         } else {
-          btn.className = 'main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white';
+          btn.className = 'main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900';
         }
       });
       if (tab === 'analytics') renderAnalytics();
@@ -522,9 +526,9 @@
       Object.keys(ZONES).forEach(z => {
         const btn = document.getElementById(`zone-btn-${z}`);
         if (z === zone) {
-          btn.className = 'zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40';
+          btn.className = 'zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-300';
         } else {
-          btn.className = 'zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-400 border border-slate-700';
+          btn.className = 'zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
         }
       });
       renderInventory();
@@ -567,14 +571,19 @@
         const days = Math.floor((Date.now() - new Date(t.movedAt).getTime()) / (1000 * 60 * 60 * 24));
         const ageLabel = days === 0 ? 'Moved today' : days === 1 ? 'Moved yesterday' : `Moved ${days} days ago`;
         return `
-          <div class="flex items-center justify-between bg-slate-900/90 border border-amber-500/30 rounded-xl px-3 py-2">
+          <div class="flex items-center justify-between bg-white border border-amber-200 rounded-xl px-3 py-2">
             <div>
-              <div class="text-sm font-semibold text-white">${escapeHtml(t.name)}</div>
-              <div class="text-[11px] text-amber-300/80">From ${ZONES[t.fromZone]?.label || 'Freezer'} • ${ageLabel}</div>
+              <div class="text-sm font-semibold text-slate-900">${escapeHtml(t.name)}</div>
+              <div class="text-[11px] text-amber-800">From ${ZONES[t.fromZone]?.label || 'Freezer'} • ${ageLabel}</div>
             </div>
-            <button onclick="finishThawedItem('${t.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">
-              ✓ Cooked / Used
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="finishThawedItem('${t.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                ✓ Cooked / Used
+              </button>
+              <button onclick="deleteThawedItem('${t.id}')" title="Remove" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-xs font-bold flex items-center justify-center">
+                ✕
+              </button>
+            </div>
           </div>
         `;
       }).join('');
@@ -591,7 +600,7 @@
 
       const container = document.getElementById('inventoryList');
       if (items.length === 0) {
-        container.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-sm text-slate-400">No items in ${zMeta.label} yet. Add a receipt or tap "+ Add Item".</div>`;
+        container.innerHTML = `<div class="card-light rounded-2xl p-8 text-center text-sm text-slate-500">No items in ${zMeta.label} yet. Add a receipt or tap "+ Add Item".</div>`;
         return;
       }
 
@@ -600,14 +609,14 @@
           const isZero = item.qty <= 0;
           const isLow = item.qty === 1;
           return `
-            <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-2 ${isZero ? 'opacity-50' : ''}">
+            <div class="card-light rounded-2xl p-3.5 flex items-center justify-between gap-2 ${isZero ? 'opacity-60' : ''}">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <span class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</span>
-                  ${isLow ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300 font-semibold">Last 1</span>' : ''}
-                  ${isZero ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-rose-500/20 text-rose-300 font-semibold">Empty</span>' : ''}
+                  <span class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(item.name)}</span>
+                  ${isLow ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-100 text-amber-800 font-semibold">Last 1</span>' : ''}
+                  ${isZero ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-rose-100 text-rose-700 font-semibold">Empty</span>' : ''}
                 </div>
-                <div class="text-[11px] text-slate-400 mt-0.5">
+                <div class="text-[11px] text-slate-500 mt-0.5">
                   ${item.lastBought ? `Last bought: ${item.lastBought}` : 'Manual entry'}
                   ${item.lastPrice ? ` • $${Number(item.lastPrice).toFixed(2)}` : ''}
                 </div>
@@ -615,38 +624,44 @@
 
               <div class="flex items-center gap-1.5 shrink-0">
                 ${item.qty > 0 ? `
-                  <button onclick="moveFreezerToFridge('${item.id}')" title="Move 1 to Fridge to Thaw" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-semibold">
+                  <button onclick="moveFreezerToFridge('${item.id}')" title="Move 1 to Fridge to Thaw" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold">
                     → Fridge
                   </button>
                 ` : ''}
-                <button onclick="adjustFreezerQty('${item.id}', -1)" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold border border-slate-700">-</button>
-                <span class="w-7 text-center text-sm font-bold text-white">${item.qty}</span>
-                <button onclick="adjustFreezerQty('${item.id}', 1)" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold border border-slate-700">+</button>
+                <button onclick="adjustFreezerQty('${item.id}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold border border-slate-200">-</button>
+                <span class="w-7 text-center text-sm font-bold text-slate-900">${item.qty}</span>
+                <button onclick="adjustFreezerQty('${item.id}', 1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold border border-slate-200">+</button>
+                <button onclick="deleteInventoryItem('${item.id}')" title="Delete item" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 font-bold border border-slate-200 flex items-center justify-center">
+                  ✕
+                </button>
               </div>
             </div>
           `;
         } else {
           return `
-            <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-2">
+            <div class="card-light rounded-2xl p-3.5 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">
+                <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(item.name)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">
                   ${item.lastBought ? `Last bought: ${item.lastBought}` : 'Manual entry'}
                   ${item.lastPrice ? ` • $${Number(item.lastPrice).toFixed(2)}` : ''}
                 </div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center gap-1.5 shrink-0">
                 ${currentZone === 'downstairs_pantry' && item.inStock ? `
-                  <button onclick="movePantryUpstairs('${item.id}')" title="Move to Upstairs Pantry" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs">
+                  <button onclick="movePantryUpstairs('${item.id}')" title="Move to Upstairs Pantry" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-medium">
                     ↑ Upstairs
                   </button>
                 ` : ''}
                 <button onclick="toggleStockStatus('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
                   item.inStock
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                    : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                    : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
                 }">
                   ${item.inStock ? '✓ In Stock' : '✕ Out / Need'}
+                </button>
+                <button onclick="deleteInventoryItem('${item.id}')" title="Delete item" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 font-bold border border-slate-200 flex items-center justify-center">
+                  ✕
                 </button>
               </div>
             </div>
@@ -660,6 +675,12 @@
       const item = appData.inventory[id];
       if (!item) return;
       item.qty = Math.max(0, (item.qty || 0) + delta);
+      persistState();
+    }
+
+    function deleteInventoryItem(id) {
+      if (!appData.inventory[id]) return;
+      delete appData.inventory[id];
       persistState();
     }
 
@@ -677,6 +698,11 @@
     }
 
     function finishThawedItem(thawId) {
+      appData.thawing = appData.thawing.filter(t => t.id !== thawId);
+      persistState();
+    }
+
+    function deleteThawedItem(thawId) {
       appData.thawing = appData.thawing.filter(t => t.id !== thawId);
       persistState();
     }
@@ -732,20 +758,25 @@
       );
       const list = document.getElementById('restockList');
       if (needed.length === 0) {
-        list.innerHTML = `<div class="text-sm text-slate-400 py-6 text-center">Everything is stocked up!</div>`;
+        list.innerHTML = `<div class="text-sm text-slate-500 py-6 text-center">Everything is stocked up!</div>`;
         return;
       }
       list.innerHTML = needed.map(i => `
-        <div class="flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-xl px-3.5 py-2.5">
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
           <div>
-            <div class="text-sm font-semibold text-white">${escapeHtml(i.name)}</div>
-            <div class="text-[11px] text-slate-400">${ZONES[i.zone].label} • ${ZONES[i.zone].mode === 'count' ? `Qty left: ${i.qty}` : 'Marked Out'}</div>
+            <div class="text-sm font-semibold text-slate-900">${escapeHtml(i.name)}</div>
+            <div class="text-[11px] text-slate-500">${ZONES[i.zone].label} • ${ZONES[i.zone].mode === 'count' ? `Qty left: ${i.qty}` : 'Marked Out'}</div>
           </div>
-          ${ZONES[i.zone].mode === 'status' ? `
-            <button onclick="toggleStockStatus('${i.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-emerald-400 border border-slate-700">
-              Mark In Stock
+          <div class="flex items-center gap-1.5">
+            ${ZONES[i.zone].mode === 'status' ? `
+              <button onclick="toggleStockStatus('${i.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-xs text-emerald-700 font-semibold border border-slate-200">
+                Mark In Stock
+              </button>
+            ` : ''}
+            <button onclick="deleteInventoryItem('${i.id}')" title="Delete item" class="w-7 h-7 rounded-lg bg-white hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-xs font-bold border border-slate-200 flex items-center justify-center">
+              ✕
             </button>
-          ` : ''}
+          </div>
         </div>
       `).join('');
     }
@@ -764,25 +795,25 @@
       const container = document.getElementById('receiptsList');
       const sorted = [...appData.receipts].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       if (!sorted.length) {
-        container.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-sm text-slate-400">No receipts added yet.</div>`;
+        container.innerHTML = `<div class="card-light rounded-2xl p-8 text-center text-sm text-slate-500">No receipts added yet.</div>`;
         return;
       }
       container.innerHTML = sorted.map(r => `
-        <div class="glass rounded-2xl p-4 space-y-2">
+        <div class="card-light rounded-2xl p-4 space-y-2">
           <div class="flex items-center justify-between">
             <div>
-              <span class="text-sm font-bold text-white">${escapeHtml(r.store || 'Grocery Store')}</span>
-              <span class="text-xs text-slate-400 ml-2">${r.date || ''}</span>
+              <span class="text-sm font-bold text-slate-900">${escapeHtml(r.store || 'Grocery Store')}</span>
+              <span class="text-xs text-slate-500 ml-2">${r.date || ''}</span>
             </div>
             <div class="flex items-center gap-3">
-              <span class="text-sm font-bold text-emerald-400">$${Number(r.total || 0).toFixed(2)}</span>
-              <button onclick="deleteReceipt('${r.id}')" class="text-xs text-slate-500 hover:text-rose-400" title="Delete receipt record">🗑️</button>
+              <span class="text-sm font-bold text-emerald-600">$${Number(r.total || 0).toFixed(2)}</span>
+              <button onclick="deleteReceipt('${r.id}')" class="text-xs text-slate-400 hover:text-rose-600 font-bold" title="Delete receipt record">✕</button>
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5 pt-1">
             ${(r.items || []).map(it => `
-              <span class="px-2 py-0.5 rounded-lg bg-slate-800/90 border border-slate-700 text-[11px] text-slate-300">
-                ${it.qty > 1 ? `${it.qty}x ` : ''}${escapeHtml(it.name)} <span class="text-slate-500">(${ZONES[it.zone]?.label.split(' ')[0] || ''})</span>
+              <span class="px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] text-slate-700">
+                ${it.qty > 1 ? `${it.qty}x ` : ''}${escapeHtml(it.name)} <span class="text-slate-400">(${ZONES[it.zone]?.label.split(' ')[0] || ''})</span>
               </span>
             `).join('')}
           </div>
@@ -791,7 +822,7 @@
     }
 
     function deleteReceipt(id) {
-      if (!confirm('Remove this receipt from spend history? (Inventory counts stay as-is)')) return;
+      if (!confirm('Remove this receipt from spend history? (Inventory items stay as-is)')) return;
       appData.receipts = appData.receipts.filter(r => r.id !== id);
       persistState();
     }
@@ -861,7 +892,8 @@ Return ONLY raw JSON matching this schema:
       document.getElementById('scanStepLoading').classList.remove('hidden');
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        const model = getModelName();
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -900,9 +932,10 @@ Return ONLY raw JSON matching this schema:
 
       try {
         let payload = await prepareImageInMemory(file, 1400, 0.82);
-        event.target.value = ''; // Immediately wipe file input
+        event.target.value = '';
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        const model = getModelName();
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -916,7 +949,7 @@ Return ONLY raw JSON matching this schema:
           })
         });
 
-        payload = null; // Immediately wipe image buffer from RAM
+        payload = null;
 
         const data = await res.json();
         if (data.error) throw new Error(data.error.message);
@@ -957,7 +990,6 @@ Return ONLY raw JSON matching this schema:
             }
           };
           img.onerror = () => {
-            // Fallback for formats canvas cannot decode (e.g., TIFF)
             resolve({ mimeType: file.type || 'image/tiff', base64: rawDataUrl.split(',')[1] });
           };
           img.src = rawDataUrl;
@@ -990,18 +1022,18 @@ Return ONLY raw JSON matching this schema:
     function addReviewRow(item = { name: '', qty: 1, price: '', zone: 'fridge' }) {
       const container = document.getElementById('reviewItemsContainer');
       const row = document.createElement('div');
-      row.className = 'review-row grid grid-cols-12 gap-1.5 items-center bg-slate-800/70 p-2 rounded-xl border border-slate-700/70';
+      row.className = 'review-row grid grid-cols-12 gap-1.5 items-center bg-slate-50 p-2 rounded-xl border border-slate-200';
       row.innerHTML = `
-        <input type="text" class="rev-name col-span-5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white" placeholder="Item name" value="${escapeHtml(item.name || '')}" />
-        <select class="rev-zone col-span-4 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-[11px] text-white">
+        <input type="text" class="rev-name col-span-5 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-900" placeholder="Item name" value="${escapeHtml(item.name || '')}" />
+        <select class="rev-zone col-span-4 bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-[11px] text-slate-900">
           <option value="deep_freezer" ${item.zone === 'deep_freezer' ? 'selected' : ''}>Deep Freezer</option>
           <option value="fridge_freezer" ${item.zone === 'fridge_freezer' ? 'selected' : ''}>Fridge Freezer</option>
           <option value="fridge" ${item.zone === 'fridge' ? 'selected' : ''}>Fridge</option>
           <option value="upstairs_pantry" ${item.zone === 'upstairs_pantry' ? 'selected' : ''}>Upstairs Pantry</option>
           <option value="downstairs_pantry" ${item.zone === 'downstairs_pantry' ? 'selected' : ''}>Downstairs Pantry</option>
         </select>
-        <input type="number" class="rev-qty col-span-1 bg-slate-900 border border-slate-700 rounded-lg px-1 py-1.5 text-xs text-white text-center" value="${item.qty || 1}" min="1" />
-        <input type="number" step="0.01" class="rev-price col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-white" placeholder="$" value="${item.price !== '' && item.price !== undefined ? Number(item.price).toFixed(2) : ''}" />
+        <input type="number" class="rev-qty col-span-1 bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-xs text-slate-900 text-center" value="${item.qty || 1}" min="1" />
+        <input type="number" step="0.01" class="rev-price col-span-2 bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-xs text-slate-900" placeholder="$" value="${item.price !== '' && item.price !== undefined ? Number(item.price).toFixed(2) : ''}" />
       `;
       container.appendChild(row);
     }
@@ -1078,14 +1110,14 @@ Return ONLY raw JSON matching this schema:
         type: 'bar',
         data: {
           labels: months.length ? months : ['No Data'],
-          datasets: [{ label: 'Spend ($)', data: monthVals.length ? monthVals : [0], backgroundColor: '#10b981', borderRadius: 8 }]
+          datasets: [{ label: 'Spend ($)', data: monthVals.length ? monthVals : [0], backgroundColor: '#059669', borderRadius: 8 }]
         },
         options: {
           responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
-            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+            x: { ticks: { color: '#475569' }, grid: { display: false } },
+            y: { ticks: { color: '#475569' }, grid: { color: '#e2e8f0' } }
           }
         }
       });
@@ -1100,13 +1132,13 @@ Return ONLY raw JSON matching this schema:
           labels: stores.length ? stores : ['No Data'],
           datasets: [{
             data: storeVals.length ? storeVals : [1],
-            backgroundColor: ['#38bdf8', '#10b981', '#f59e0b', '#a855f7', '#f43f5e', '#6366f1'],
+            backgroundColor: ['#0284c7', '#059669', '#d97706', '#7c3aed', '#e11d48', '#4f46e5'],
             borderWidth: 0
           }]
         },
         options: {
           responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 11 } } } }
+          plugins: { legend: { position: 'right', labels: { color: '#334155', boxWidth: 12, font: { size: 11 } } } }
         }
       });
     }
@@ -1150,18 +1182,18 @@ Return ONLY raw JSON matching this schema:
       const tbody = document.getElementById('frequencyTableBody');
 
       if (!stats.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">Add receipts to see purchase frequency & price trends.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Add receipts to see purchase frequency & price trends.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = stats.map(s => `
         <tr>
-          <td class="py-2.5 pr-2 font-semibold text-white">${escapeHtml(s.name)}</td>
-          <td class="py-2.5 px-2 text-slate-300">${s.count}x</td>
-          <td class="py-2.5 px-2 text-sky-300">${s.avgDays !== null ? `Every ~${s.avgDays}d` : '1st buy'}</td>
-          <td class="py-2.5 px-2 text-slate-400">${s.lastBought}</td>
-          <td class="py-2.5 px-2 text-slate-300">$${s.lastPrice.toFixed(2)}</td>
-          <td class="py-2.5 pl-2 text-right font-semibold text-emerald-400">$${s.totalSpent.toFixed(2)}</td>
+          <td class="py-2.5 pr-2 font-semibold text-slate-900">${escapeHtml(s.name)}</td>
+          <td class="py-2.5 px-2 text-slate-700">${s.count}x</td>
+          <td class="py-2.5 px-2 text-sky-700 font-medium">${s.avgDays !== null ? `Every ~${s.avgDays}d` : '1st buy'}</td>
+          <td class="py-2.5 px-2 text-slate-500">${s.lastBought}</td>
+          <td class="py-2.5 px-2 text-slate-700">$${s.lastPrice.toFixed(2)}</td>
+          <td class="py-2.5 pl-2 text-right font-semibold text-emerald-700">$${s.totalSpent.toFixed(2)}</td>
         </tr>
       `).join('');
     }
@@ -1197,7 +1229,8 @@ Provide a crisp, actionable breakdown with 3 short sections:
 Data:
 ${JSON.stringify(summaryPayload)}`;
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        const model = getModelName();
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
