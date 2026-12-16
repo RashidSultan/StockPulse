@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StockPulse — Smart Kitchen & Grocery Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background-color: #0f172a; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .glass { background: rgba(30, 41, 59, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.15); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input, select, textarea { color-scheme: dark; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 glass border-b border-slate-800 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-lg">
+          SP
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white leading-tight">StockPulse</h1>
+          <p id="syncStatus" class="text-[11px] text-slate-400">Local Mode • Tap ⚙️ to Sync</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openScanModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition">
+          <span>📷</span><span>Scan Receipt</span>
+        </button>
+        <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700" title="Settings">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Navigation Tabs -->
+  <nav class="max-w-5xl mx-auto px-4 pt-4">
+    <div class="grid grid-cols-4 gap-1.5 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800">
+      <button onclick="switchMainTab('inventory')" id="tab-inventory" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-white shadow">
+        🧊 Inventory
+      </button>
+      <button onclick="switchMainTab('restock')" id="tab-restock" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white">
+        🛒 Out / List <span id="restockBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500/20 text-rose-300 hidden">0</span>
+      </button>
+      <button onclick="switchMainTab('receipts')" id="tab-receipts" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white">
+        🧾 Receipts
+      </button>
+      <button onclick="switchMainTab('analytics')" id="tab-analytics" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white">
+        📊 Stats & AI
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main class="max-w-5xl mx-auto px-4 pt-4">
+
+    <!-- ==================== INVENTORY TAB ==================== -->
+    <section id="view-inventory" class="space-y-4">
+
+      <!-- Thawing in Fridge Alert Box -->
+      <div id="thawingBox" class="hidden glass rounded-2xl p-4 border-amber-500/40 bg-amber-950/20">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">❄️➡️🧊</span>
+            <h2 class="text-sm font-bold text-amber-300 uppercase tracking-wider">Thawing in Fridge</h2>
+          </div>
+          <span class="text-xs text-amber-200/70">Moved from freezer</span>
+        </div>
+        <div id="thawingList" class="space-y-2"></div>
+      </div>
+
+      <!-- Zone Selector Pills -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="selectZone('deep_freezer')" id="zone-btn-deep_freezer" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40">
+          🧊 Deep Freezer <span id="count-deep_freezer" class="ml-1 opacity-80">(0)</span>
+        </button>
+        <button onclick="selectZone('fridge_freezer')" id="zone-btn-fridge_freezer" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-400 border border-slate-700">
+          ❄️ Fridge Freezer <span id="count-fridge_freezer" class="ml-1 opacity-80">(0)</span>
+        </button>
+        <button onclick="selectZone('fridge')" id="zone-btn-fridge" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-400 border border-slate-700">
+          🥛 Fridge <span id="count-fridge" class="ml-1 opacity-80">(0)</span>
+        </button>
+        <button onclick="selectZone('upstairs_pantry')" id="zone-btn-upstairs_pantry" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-400 border border-slate-700">
+          🥫 Upstairs Pantry <span id="count-upstairs_pantry" class="ml-1 opacity-80">(0)</span>
+        </button>
+        <button onclick="selectZone('downstairs_pantry')" id="zone-btn-downstairs_pantry" class="zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-400 border border-slate-700">
+          📦 Downstairs Pantry <span id="count-downstairs_pantry" class="ml-1 opacity-80">(0)</span>
+        </button>
+      </div>
+
+      <!-- Search + Quick Manual Add -->
+      <div class="flex gap-2">
+        <input type="text" id="inventorySearch" oninput="renderInventory()" placeholder="Search items in this zone..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+        <button onclick="openManualAddModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 shrink-0">
+          + Add Item
+        </button>
+      </div>
+
+      <!-- Zone Mode Helper Banner -->
+      <div id="zoneHelperText" class="text-xs text-slate-400 px-1"></div>
+
+      <!-- Zone Items List -->
+      <div id="inventoryList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== RESTOCK / OUT TAB ==================== -->
+    <section id="view-restock" class="hidden space-y-4">
+      <div class="glass rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Out of Stock & Low Freezer Items</h2>
+            <p class="text-xs text-slate-400">Items marked "Out" in Fridge/Pantries or at 0–1 qty in Freezers</p>
+          </div>
+          <button onclick="copyRestockList()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-400 border border-slate-700">
+            📋 Copy List
+          </button>
+        </div>
+        <div id="restockList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== RECEIPTS TAB ==================== -->
+    <section id="view-receipts" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-white">Receipt History</h2>
+          <p class="text-xs text-slate-400">Text records only — zero receipt photos are ever stored</p>
+        </div>
+        <button onclick="openScanModal()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">
+          + Scan New
+        </button>
+      </div>
+      <div id="receiptsList" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== ANALYTICS & AI TAB ==================== -->
+    <section id="view-analytics" class="hidden space-y-4">
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400 uppercase font-semibold">This Month</div>
+          <div id="kpiMonthSpend" class="text-xl font-bold text-emerald-400 mt-1">$0.00</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400 uppercase font-semibold">Total Tracked</div>
+          <div id="kpiTotalSpend" class="text-xl font-bold text-white mt-1">$0.00</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400 uppercase font-semibold">Avg Receipt</div>
+          <div id="kpiAvgReceipt" class="text-xl font-bold text-sky-400 mt-1">$0.00</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400 uppercase font-semibold">Receipts Logged</div>
+          <div id="kpiReceiptCount" class="text-xl font-bold text-amber-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="glass rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-white mb-3">Monthly Grocery Spend</h3>
+          <div class="h-52"><canvas id="monthlySpendChart"></canvas></div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-white mb-3">Spend by Store</h3>
+          <div class="h-52"><canvas id="storeSpendChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- AI Grocery & Cost Analyst -->
+      <div class="glass rounded-2xl p-4 border-indigo-500/30">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-indigo-300 flex items-center gap-1.5">✨ AI Grocery, Cost & Meal Analyst</h3>
+            <p class="text-xs text-slate-400">Analyzes spending trends, purchase frequency, and current freezer/fridge stock</p>
+          </div>
+          <button onclick="runAiAnalysis()" id="btnRunAi" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold shadow-lg shadow-indigo-500/20 shrink-0">
+            Analyze Stock & Spend
+          </button>
+        </div>
+        <div id="aiAnalysisOutput" class="text-sm text-slate-300 bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 whitespace-pre-line leading-relaxed">
+          Tap "Analyze Stock & Spend" to get cost insights, restock predictions, and meal ideas based on what's in your freezers and fridge.
+        </div>
+      </div>
+
+      <!-- Purchase Frequency & Price Tracker Table -->
+      <div class="glass rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Purchase Frequency & Price History</h3>
+            <p class="text-xs text-slate-400">Automatically calculated from your scanned receipts</p>
+          </div>
+          <input type="text" id="freqSearch" oninput="renderFrequencyTable()" placeholder="Filter items..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-36 sm:w-48" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2 pr-2">Item</th>
+                <th class="py-2 px-2">Times Bought</th>
+                <th class="py-2 px-2">Avg Frequency</th>
+                <th class="py-2 px-2">Last Bought</th>
+                <th class="py-2 px-2">Last Price</th>
+                <th class="py-2 pl-2 text-right">Total Spent</th>
+              </tr>
+            </thead>
+            <tbody id="frequencyTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== SCAN RECEIPT MODAL ==================== -->
+  <div id="scanModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Scan Grocery Receipt</h3>
+          <p class="text-[11px] text-emerald-400">🔒 Photo is processed in RAM only & immediately wiped</p>
+        </div>
+        <button onclick="closeScanModal()" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Step 1: Capture / Select Image -->
+        <div id="scanStepUpload" class="space-y-3">
+          <label class="block border-2 border-dashed border-slate-700 hover:border-emerald-500/60 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-950/50">
+            <div class="text-3xl mb-2">📸</div>
+            <div class="text-sm font-semibold text-white">Take Photo or Choose Receipt Image</div>
+            <div class="text-xs text-slate-400 mt-1">Supports iPhone camera, screenshots, or receipt photos</div>
+            <input type="file" id="receiptFileInput" accept="image/*" capture="environment" onchange="handleReceiptImage(event)" class="hidden" />
+          </label>
+          <div class="text-center">
+            <button onclick="startManualReceiptEntry()" class="text-xs text-slate-400 hover:text-emerald-400 underline">
+              Or enter receipt items manually without a photo
+            </button>
+          </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="scanStepLoading" class="hidden py-10 text-center space-y-3">
+          <div class="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <div class="text-sm font-semibold text-white">Reading receipt items with AI...</div>
+          <div class="text-xs text-slate-400">Image buffer cleared from memory • Extracting items & zones</div>
+        </div>
+
+        <!-- Step 2: Review Extracted Items -->
+        <div id="scanStepReview" class="hidden space-y-4">
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Store</label>
+              <input type="text" id="recStore" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" placeholder="e.g. Costco" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Date</label>
+              <input type="date" id="recDate" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Receipt Total ($)</label>
+              <input type="number" step="0.01" id="recTotal" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-300">Extracted Items & Storage Zones</span>
+            <button onclick="addReviewRow()" class="text-xs text-emerald-400 hover:underline font-semibold">+ Add Row</button>
+          </div>
+
+          <div id="reviewItemsContainer" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <div id="scanModalFooter" class="hidden px-5 py-3.5 border-t border-slate-800 bg-slate-950/70 flex justify-end gap-2">
+        <button onclick="closeScanModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Cancel</button>
+        <button onclick="confirmAndSaveReceipt()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">
+          Confirm & Update Inventory
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MANUAL ADD ITEM MODAL ==================== -->
+  <div id="manualAddModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Add Item to Zone</h3>
+        <button onclick="closeManualAddModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Item Name</label>
+          <input type="text" id="manItemName" placeholder="e.g. Brown Naan, Chicken Breast, Olive Oil" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Storage Zone</label>
+            <select id="manItemZone" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+              <option value="deep_freezer">Deep Freezer</option>
+              <option value="fridge_freezer">Fridge Freezer</option>
+              <option value="fridge">Fridge</option>
+              <option value="upstairs_pantry">Upstairs Pantry</option>
+              <option value="downstairs_pantry">Downstairs Pantry</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Qty (for Freezers)</label>
+            <input type="number" id="manItemQty" value="1" min="1" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeManualAddModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Cancel</button>
+        <button onclick="saveManualItem()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">Save Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Settings & Cloud Sync</h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Gemini API Key (for Receipt Scanning & AI Analysis)</label>
+          <input type="password" id="cfgGeminiKey" placeholder="AIzaSy..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Household Sync Room ID (share with spouse)</label>
+          <input type="text" id="cfgRoomId" placeholder="e.g. temuri-home-2026" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Firebase Config JSON (from rst-prod-sync)</label>
+          <textarea id="cfgFirebaseJson" rows="4" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"..."}' class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white font-mono text-[11px]"></textarea>
+          <p class="text-[11px] text-slate-400 mt-1">Stored only in this browser's localStorage—never committed to GitHub.</p>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-800 pt-3 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="loadSampleData()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-amber-300 border border-slate-700">
+          Load Sample Data
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Close</button>
+          <button onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">Save & Sync</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // ==================== STATE & CONFIG ====================
+    const ZONES = {
+      deep_freezer: { label: 'Deep Freezer', mode: 'count', helper: 'Exact count tracked. Tap "-1" when used, or "→ Fridge" to move an item up to thaw.' },
+      fridge_freezer: { label: 'Fridge Freezer', mode: 'count', helper: 'Exact count tracked for everyday freezer items. Tap "→ Fridge" to thaw.' },
+      fridge: { label: 'Fridge', mode: 'status', helper: 'Tracks what is currently in the fridge. Tap status pill to mark Out / Needed.' },
+      upstairs_pantry: { label: 'Upstairs Pantry', mode: 'status', helper: 'Daily pantry items. Tap status pill when something runs out.' },
+      downstairs_pantry: { label: 'Downstairs Pantry', mode: 'status', helper: 'Bulk & backup pantry items. Tap status pill when empty or move upstairs.' }
+    };
+
+    let currentZone = 'deep_freezer';
+    let appData = {
+      inventory: {}, // key: normalized_name__zone -> { id, name, zone, qty, inStock, lastBought, lastPrice }
+      thawing: [],   // { id, name, fromZone, movedAt }
+      receipts: []   // { id, store, date, total, items: [{ name, zone, qty, price }] }
+    };
+
+    let dbRef = null;
+    let monthlyChart = null;
+    let storeChart = null;
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalState();
+      initFirebaseIfConfigured();
+      renderAll();
+    });
+
+    function loadLocalState() {
+      const saved = localStorage.getItem('stockpulse_data_v1');
+      if (saved) {
+        try {
+          appData = JSON.parse(saved);
+          if (!appData.inventory) appData.inventory = {};
+          if (!appData.thawing) appData.thawing = [];
+          if (!appData.receipts) appData.receipts = [];
+        } catch (e) { console.error(e); }
+      }
+    }
+
+    function persistState() {
+      localStorage.setItem('stockpulse_data_v1', JSON.stringify(appData));
+      if (dbRef) {
+        dbRef.set(appData).catch(err => console.error('Firebase sync error:', err));
+      }
+      renderAll();
+    }
+
+    function initFirebaseIfConfigured() {
+      const fbStr = localStorage.getItem('stockpulse_firebase_cfg');
+      const roomId = localStorage.getItem('stockpulse_room_id') || 'default-home';
+      const statusEl = document.getElementById('syncStatus');
+
+      if (!fbStr) {
+        statusEl.textContent = 'Local Mode • Tap ⚙️ to Connect Firebase';
+        return;
+      }
+
+      try {
+        const cfg = JSON.parse(fbStr);
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        const cleanRoom = roomId.replace(/[^a-zA-Z0-9_-]/g, '');
+        dbRef = firebase.database().ref(`stockpulse/rooms/${cleanRoom}`);
+        statusEl.textContent = `🟢 Live Sync • Room: ${cleanRoom}`;
+
+        dbRef.on('value', (snapshot) => {
+          const remote = snapshot.val();
+          if (remote) {
+            appData = {
+              inventory: remote.inventory || {},
+              thawing: remote.thawing || [],
+              receipts: remote.receipts || []
+            };
+            localStorage.setItem('stockpulse_data_v1', JSON.stringify(appData));
+            renderAll();
+          }
+        });
+      } catch (e) {
+        statusEl.textContent = '⚠️ Firebase Config Error';
+        console.error(e);
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchMainTab(tab) {
+      ['inventory', 'restock', 'receipts', 'analytics'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.className = 'main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-white shadow';
+        } else {
+          btn.className = 'main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white';
+        }
+      });
+      if (tab === 'analytics') renderAnalytics();
+    }
+
+    function selectZone(zone) {
+      currentZone = zone;
+      Object.keys(ZONES).forEach(z => {
+        const btn = document.getElementById(`zone-btn-${z}`);
+        if (z === zone) {
+          btn.className = 'zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40';
+        } else {
+          btn.className = 'zone-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-400 border border-slate-700';
+        }
+      });
+      renderInventory();
+    }
+
+    // ==================== RENDER INVENTORY & THAWING ====================
+    function renderAll() {
+      updateZoneCounts();
+      renderThawing();
+      renderInventory();
+      renderRestock();
+      renderReceipts();
+      if (!document.getElementById('view-analytics').classList.contains('hidden')) {
+        renderAnalytics();
+      }
+    }
+
+    function updateZoneCounts() {
+      const items = Object.values(appData.inventory);
+      Object.keys(ZONES).forEach(z => {
+        const zoneItems = items.filter(i => i.zone === z && (ZONES[z].mode === 'count' ? i.qty > 0 : i.inStock));
+        document.getElementById(`count-${z}`).textContent = `(${zoneItems.length})`;
+      });
+
+      const outCount = items.filter(i => (ZONES[i.zone].mode === 'count' ? i.qty <= 1 : !i.inStock)).length;
+      const badge = document.getElementById('restockBadge');
+      badge.textContent = outCount;
+      badge.classList.toggle('hidden', outCount === 0);
+    }
+
+    function renderThawing() {
+      const box = document.getElementById('thawingBox');
+      const list = document.getElementById('thawingList');
+      if (!appData.thawing || appData.thawing.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      list.innerHTML = appData.thawing.map(t => {
+        const days = Math.floor((Date.now() - new Date(t.movedAt).getTime()) / (1000 * 60 * 60 * 24));
+        const ageLabel = days === 0 ? 'Moved today' : days === 1 ? 'Moved yesterday' : `Moved ${days} days ago`;
+        return `
+          <div class="flex items-center justify-between bg-slate-900/90 border border-amber-500/30 rounded-xl px-3 py-2">
+            <div>
+              <div class="text-sm font-semibold text-white">${escapeHtml(t.name)}</div>
+              <div class="text-[11px] text-amber-300/80">From ${ZONES[t.fromZone]?.label || 'Freezer'} • ${ageLabel}</div>
+            </div>
+            <button onclick="finishThawedItem('${t.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">
+              ✓ Cooked / Used
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderInventory() {
+      const zMeta = ZONES[currentZone];
+      document.getElementById('zoneHelperText').textContent = zMeta.helper;
+
+      const query = document.getElementById('inventorySearch').value.trim().toLowerCase();
+      const items = Object.values(appData.inventory)
+        .filter(i => i.zone === currentZone && (!query || i.name.toLowerCase().includes(query)))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      const container = document.getElementById('inventoryList');
+      if (items.length === 0) {
+        container.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-sm text-slate-400">No items in ${zMeta.label} yet. Scan a receipt or tap "+ Add Item".</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        if (zMeta.mode === 'count') {
+          const isZero = item.qty <= 0;
+          const isLow = item.qty === 1;
+          return `
+            <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-2 ${isZero ? 'opacity-50' : ''}">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</span>
+                  ${isLow ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300 font-semibold">Last 1</span>' : ''}
+                  ${isZero ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-rose-500/20 text-rose-300 font-semibold">Empty</span>' : ''}
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">
+                  ${item.lastBought ? `Last bought: ${item.lastBought}` : 'Manual entry'}
+                  ${item.lastPrice ? ` • $${Number(item.lastPrice).toFixed(2)}` : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${item.qty > 0 ? `
+                  <button onclick="moveFreezerToFridge('${item.id}')" title="Move 1 to Fridge to Thaw" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-semibold">
+                    → Fridge
+                  </button>
+                ` : ''}
+                <button onclick="adjustFreezerQty('${item.id}', -1)" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold border border-slate-700">-</button>
+                <span class="w-7 text-center text-sm font-bold text-white">${item.qty}</span>
+                <button onclick="adjustFreezerQty('${item.id}', 1)" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold border border-slate-700">+</button>
+              </div>
+            </div>
+          `;
+        } else {
+          // Status mode (Fridge, Upstairs Pantry, Downstairs Pantry)
+          return `
+            <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">
+                  ${item.lastBought ? `Last bought: ${item.lastBought}` : 'Manual entry'}
+                  ${item.lastPrice ? ` • $${Number(item.lastPrice).toFixed(2)}` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${currentZone === 'downstairs_pantry' && item.inStock ? `
+                  <button onclick="movePantryUpstairs('${item.id}')" title="Move to Upstairs Pantry" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs">
+                    ↑ Upstairs
+                  </button>
+                ` : ''}
+                <button onclick="toggleStockStatus('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                  item.inStock
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                    : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                }">
+                  ${item.inStock ? '✓ In Stock' : '✕ Out / Need'}
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    // ==================== INVENTORY ACTIONS ====================
+    function adjustFreezerQty(id, delta) {
+      const item = appData.inventory[id];
+      if (!item) return;
+      item.qty = Math.max(0, (item.qty || 0) + delta);
+      persistState();
+    }
+
+    function moveFreezerToFridge(id) {
+      const item = appData.inventory[id];
+      if (!item || item.qty <= 0) return;
+      item.qty -= 1;
+      appData.thawing.unshift({
+        id: 'thaw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: item.name,
+        fromZone: item.zone,
+        movedAt: new Date().toISOString()
+      });
+      persistState();
+    }
+
+    function finishThawedItem(thawId) {
+      appData.thawing = appData.thawing.filter(t => t.id !== thawId);
+      persistState();
+    }
+
+    function toggleStockStatus(id) {
+      const item = appData.inventory[id];
+      if (!item) return;
+      item.inStock = !item.inStock;
+      persistState();
+    }
+
+    function movePantryUpstairs(id) {
+      const item = appData.inventory[id];
+      if (!item) return;
+      item.inStock = false;
+      upsertInventoryItem(item.name, 'upstairs_pantry', 1, item.lastBought, item.lastPrice);
+      persistState();
+    }
+
+    function upsertInventoryItem(name, zone, qty, dateStr, price) {
+      const cleanName = name.trim();
+      const norm = cleanName.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const id = `${norm}__${zone}`;
+      const existing = appData.inventory[id];
+
+      if (ZONES[zone].mode === 'count') {
+        appData.inventory[id] = {
+          id,
+          name: existing ? existing.name : cleanName,
+          zone,
+          qty: (existing ? (existing.qty || 0) : 0) + (Number(qty) || 1),
+          inStock: true,
+          lastBought: dateStr || existing?.lastBought || '',
+          lastPrice: price || existing?.lastPrice || 0
+        };
+      } else {
+        appData.inventory[id] = {
+          id,
+          name: existing ? existing.name : cleanName,
+          zone,
+          qty: 1,
+          inStock: true,
+          lastBought: dateStr || existing?.lastBought || '',
+          lastPrice: price || existing?.lastPrice || 0
+        };
+      }
+    }
+
+    // ==================== RESTOCK & RECEIPTS VIEWS ====================
+    function renderRestock() {
+      const needed = Object.values(appData.inventory).filter(i =>
+        ZONES[i.zone].mode === 'count' ? i.qty <= 1 : !i.inStock
+      );
+      const list = document.getElementById('restockList');
+      if (needed.length === 0) {
+        list.innerHTML = `<div class="text-sm text-slate-400 py-6 text-center">Everything is stocked up!</div>`;
+        return;
+      }
+      list.innerHTML = needed.map(i => `
+        <div class="flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-xl px-3.5 py-2.5">
+          <div>
+            <div class="text-sm font-semibold text-white">${escapeHtml(i.name)}</div>
+            <div class="text-[11px] text-slate-400">${ZONES[i.zone].label} • ${ZONES[i.zone].mode === 'count' ? `Qty left: ${i.qty}` : 'Marked Out'}</div>
+          </div>
+          ${ZONES[i.zone].mode === 'status' ? `
+            <button onclick="toggleStockStatus('${i.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-emerald-400 border border-slate-700">
+              Mark In Stock
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function copyRestockList() {
+      const needed = Object.values(appData.inventory).filter(i =>
+        ZONES[i.zone].mode === 'count' ? i.qty <= 1 : !i.inStock
+      );
+      if (!needed.length) return alert('Nothing on your restock list!');
+      const text = 'Grocery Restock List:\n' + needed.map(i => `- ${i.name} (${ZONES[i.zone].label})`).join('\n');
+      navigator.clipboard.writeText(text);
+      alert('Copied grocery list to clipboard!');
+    }
+
+    function renderReceipts() {
+      const container = document.getElementById('receiptsList');
+      const sorted = [...appData.receipts].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (!sorted.length) {
+        container.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-sm text-slate-400">No receipts scanned yet.</div>`;
+        return;
+      }
+      container.innerHTML = sorted.map(r => `
+        <div class="glass rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-sm font-bold text-white">${escapeHtml(r.store || 'Grocery Store')}</span>
+              <span class="text-xs text-slate-400 ml-2">${r.date || ''}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-bold text-emerald-400">$${Number(r.total || 0).toFixed(2)}</span>
+              <button onclick="deleteReceipt('${r.id}')" class="text-xs text-slate-500 hover:text-rose-400" title="Delete receipt record">🗑️</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${(r.items || []).map(it => `
+              <span class="px-2 py-0.5 rounded-lg bg-slate-800/90 border border-slate-700 text-[11px] text-slate-300">
+                ${it.qty > 1 ? `${it.qty}x ` : ''}${escapeHtml(it.name)} <span class="text-slate-500">(${ZONES[it.zone]?.label.split(' ')[0] || ''})</span>
+              </span>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteReceipt(id) {
+      if (!confirm('Remove this receipt from spend history? (Inventory counts stay as-is)')) return;
+      appData.receipts = appData.receipts.filter(r => r.id !== id);
+      persistState();
+    }
+
+    // ==================== RECEIPT SCANNER (ZERO STORAGE) ====================
+    function openScanModal() {
+      document.getElementById('receiptFileInput').value = '';
+      document.getElementById('scanStepUpload').classList.remove('hidden');
+      document.getElementById('scanStepLoading').classList.add('hidden');
+      document.getElementById('scanStepReview').classList.add('hidden');
+      document.getElementById('scanModalFooter').classList.add('hidden');
+      document.getElementById('scanModal').classList.remove('hidden');
+    }
+
+    function closeScanModal() {
+      document.getElementById('receiptFileInput').value = '';
+      document.getElementById('scanModal').classList.add('hidden');
+    }
+
+    function startManualReceiptEntry() {
+      document.getElementById('scanStepUpload').classList.add('hidden');
+      document.getElementById('scanStepReview').classList.remove('hidden');
+      document.getElementById('scanModalFooter').classList.remove('hidden');
+      document.getElementById('recStore').value = '';
+      document.getElementById('recDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('recTotal').value = '';
+      document.getElementById('reviewItemsContainer').innerHTML = '';
+      addReviewRow();
+    }
+
+    async function handleReceiptImage(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const apiKey = localStorage.getItem('stockpulse_gemini_key');
+      if (!apiKey) {
+        alert('Please add your Gemini API key in ⚙️ Settings first so AI can read your receipt.');
+        event.target.value = '';
+        openSettingsModal();
+        return;
+      }
+
+      document.getElementById('scanStepUpload').classList.add('hidden');
+      document.getElementById('scanStepLoading').classList.remove('hidden');
+
+      try {
+        // Compress & resize in temporary canvas in RAM, then immediately clear input & canvas
+        let base64Data = await compressImageInMemory(file, 1400, 0.82);
+        event.target.value = ''; // Wipe file input reference immediately
+
+        const prompt = `Extract grocery receipt items as strict JSON. Expand abbreviated store item names into clean, readable grocery names (e.g., "KS ORG CHKN BRST" -> "Chicken Breast").
+Assign each item to the most logical zone from ONLY these exact keys:
+- "deep_freezer" (bulk frozen meats, frozen breads/naan, frozen meals, ice cream)
+- "fridge_freezer" (small everyday frozen veggies, frozen fruit, ice)
+- "fridge" (milk, eggs, yogurt, fresh meat, cheese, fresh produce, condiments)
+- "upstairs_pantry" (spices, oils, snacks, tea/coffee, cereal, daily bread)
+- "downstairs_pantry" (bulk rice, canned goods, extra pasta, bulk drinks, backup staples)
+
+Return ONLY raw JSON matching this schema:
+{
+  "store": "Store Name",
+  "date": "YYYY-MM-DD",
+  "total": 0.00,
+  "items": [
+    { "name": "Clean Item Name", "qty": 1, "price": 0.00, "zone": "fridge" }
+  ]
+}`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
+              ]
+            }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+
+        // Wipe base64 string from memory immediately after network request completes
+        base64Data = null;
+
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(rawText);
+
+        populateReviewForm(parsed);
+      } catch (err) {
+        alert('Could not read receipt: ' + err.message);
+        closeScanModal();
+      }
+    }
+
+    function compressImageInMemory(file, maxDim, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            // Clear temporary canvas & image references
+            ctx.clearRect(0, 0, width, height);
+            canvas.width = 0; canvas.height = 0;
+            img.src = '';
+            resolve(dataUrl.split(',')[1]);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function populateReviewForm(parsed) {
+      document.getElementById('scanStepLoading').classList.add('hidden');
+      document.getElementById('scanStepReview').classList.remove('hidden');
+      document.getElementById('scanModalFooter').classList.remove('hidden');
+
+      document.getElementById('recStore').value = parsed.store || '';
+      document.getElementById('recDate').value = parsed.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('recTotal').value = parsed.total || '';
+
+      const container = document.getElementById('reviewItemsContainer');
+      container.innerHTML = '';
+      (parsed.items || []).forEach(it => addReviewRow(it));
+      if (!parsed.items || parsed.items.length === 0) addReviewRow();
+    }
+
+    function addReviewRow(item = { name: '', qty: 1, price: '', zone: 'fridge' }) {
+      const container = document.getElementById('reviewItemsContainer');
+      const row = document.createElement('div');
+      row.className = 'review-row grid grid-cols-12 gap-1.5 items-center bg-slate-800/70 p-2 rounded-xl border border-slate-700/70';
+      row.innerHTML = `
+        <input type="text" class="rev-name col-span-5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white" placeholder="Item name" value="${escapeHtml(item.name || '')}" />
+        <select class="rev-zone col-span-4 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-[11px] text-white">
+          <option value="deep_freezer" ${item.zone === 'deep_freezer' ? 'selected' : ''}>Deep Freezer</option>
+          <option value="fridge_freezer" ${item.zone === 'fridge_freezer' ? 'selected' : ''}>Fridge Freezer</option>
+          <option value="fridge" ${item.zone === 'fridge' ? 'selected' : ''}>Fridge</option>
+          <option value="upstairs_pantry" ${item.zone === 'upstairs_pantry' ? 'selected' : ''}>Upstairs Pantry</option>
+          <option value="downstairs_pantry" ${item.zone === 'downstairs_pantry' ? 'selected' : ''}>Downstairs Pantry</option>
+        </select>
+        <input type="number" class="rev-qty col-span-1 bg-slate-900 border border-slate-700 rounded-lg px-1 py-1.5 text-xs text-white text-center" value="${item.qty || 1}" min="1" />
+        <input type="number" step="0.01" class="rev-price col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-white" placeholder="$" value="${item.price || ''}" />
+      `;
+      container.appendChild(row);
+    }
+
+    function confirmAndSaveReceipt() {
+      const store = document.getElementById('recStore').value.trim() || 'Grocery Store';
+      const date = document.getElementById('recDate').value || new Date().toISOString().slice(0, 10);
+      const rows = document.querySelectorAll('.review-row');
+      const items = [];
+      let sumPrices = 0;
+
+      rows.forEach(r => {
+        const name = r.querySelector('.rev-name').value.trim();
+        const zone = r.querySelector('.rev-zone').value;
+        const qty = parseInt(r.querySelector('.rev-qty').value, 10) || 1;
+        const price = parseFloat(r.querySelector('.rev-price').value) || 0;
+        if (name) {
+          items.push({ name, zone, qty, price });
+          sumPrices += price;
+          upsertInventoryItem(name, zone, qty, date, price);
+        }
+      });
+
+      if (items.length === 0) return alert('Please add at least one item.');
+
+      const enteredTotal = parseFloat(document.getElementById('recTotal').value);
+      const total = !isNaN(enteredTotal) && enteredTotal > 0 ? enteredTotal : sumPrices;
+
+      appData.receipts.push({
+        id: 'rec_' + Date.now(),
+        store,
+        date,
+        total,
+        items
+      });
+
+      persistState();
+      closeScanModal();
+    }
+
+    // ==================== ANALYTICS, CHARTS & AI ANALYST ====================
+    function renderAnalytics() {
+      const receipts = appData.receipts || [];
+      const nowMonth = new Date().toISOString().slice(0, 7);
+
+      const totalSpend = receipts.reduce((acc, r) => acc + (Number(r.total) || 0), 0);
+      const monthSpend = receipts.filter(r => (r.date || '').startsWith(nowMonth)).reduce((acc, r) => acc + (Number(r.total) || 0), 0);
+      const avgSpend = receipts.length ? totalSpend / receipts.length : 0;
+
+      document.getElementById('kpiMonthSpend').textContent = `$${monthSpend.toFixed(2)}`;
+      document.getElementById('kpiTotalSpend').textContent = `$${totalSpend.toFixed(2)}`;
+      document.getElementById('kpiAvgReceipt').textContent = `$${avgSpend.toFixed(2)}`;
+      document.getElementById('kpiReceiptCount').textContent = receipts.length;
+
+      renderCharts(receipts);
+      renderFrequencyTable();
+    }
+
+    function renderCharts(receipts) {
+      // Monthly aggregation
+      const byMonth = {};
+      const byStore = {};
+      receipts.forEach(r => {
+        const m = (r.date || 'Unknown').slice(0, 7);
+        byMonth[m] = (byMonth[m] || 0) + (Number(r.total) || 0);
+        const s = r.store || 'Other';
+        byStore[s] = (byStore[s] || 0) + (Number(r.total) || 0);
+      });
+
+      const months = Object.keys(byMonth).sort();
+      const monthVals = months.map(m => byMonth[m]);
+
+      if (monthlyChart) monthlyChart.destroy();
+      monthlyChart = new Chart(document.getElementById('monthlySpendChart'), {
+        type: 'bar',
+        data: {
+          labels: months.length ? months : ['No Data'],
+          datasets: [{ label: 'Spend ($)', data: monthVals.length ? monthVals : [0], backgroundColor: '#10b981', borderRadius: 8 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+          }
+        }
+      });
+
+      const stores = Object.keys(byStore);
+      const storeVals = stores.map(s => byStore[s]);
+
+      if (storeChart) storeChart.destroy();
+      storeChart = new Chart(document.getElementById('storeSpendChart'), {
+        type: 'doughnut',
+        data: {
+          labels: stores.length ? stores : ['No Data'],
+          datasets: [{
+            data: storeVals.length ? storeVals : [1],
+            backgroundColor: ['#38bdf8', '#10b981', '#f59e0b', '#a855f7', '#f43f5e', '#6366f1'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    function computeFrequencyStats() {
+      const map = {};
+      (appData.receipts || []).forEach(r => {
+        (r.items || []).forEach(it => {
+          const key = it.name.trim().toLowerCase();
+          if (!map[key]) {
+            map[key] = { name: it.name.trim(), dates: [], prices: [], count: 0, totalSpent: 0 };
+          }
+          map[key].count += (Number(it.qty) || 1);
+          map[key].totalSpent += (Number(it.price) || 0);
+          if (r.date) map[key].dates.push(r.date);
+          if (it.price) map[key].prices.push(Number(it.price));
+        });
+      });
+
+      return Object.values(map).map(entry => {
+        const uniqueDates = [...new Set(entry.dates)].sort();
+        let avgDays = null;
+        if (uniqueDates.length > 1) {
+          const first = new Date(uniqueDates[0]);
+          const last = new Date(uniqueDates[uniqueDates.length - 1]);
+          const spanDays = (last - first) / (1000 * 60 * 60 * 24);
+          avgDays = Math.round(spanDays / (uniqueDates.length - 1));
+        }
+        return {
+          ...entry,
+          lastBought: uniqueDates[uniqueDates.length - 1] || 'N/A',
+          lastPrice: entry.prices[entry.prices.length - 1] || 0,
+          avgDays
+        };
+      }).sort((a, b) => b.count - a.count);
+    }
+
+    function renderFrequencyTable() {
+      const q = document.getElementById('freqSearch').value.trim().toLowerCase();
+      const stats = computeFrequencyStats().filter(s => !q || s.name.toLowerCase().includes(q));
+      const tbody = document.getElementById('frequencyTableBody');
+
+      if (!stats.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">Scan receipts to see purchase frequency & price trends.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = stats.map(s => `
+        <tr>
+          <td class="py-2.5 pr-2 font-semibold text-white">${escapeHtml(s.name)}</td>
+          <td class="py-2.5 px-2 text-slate-300">${s.count}x</td>
+          <td class="py-2.5 px-2 text-sky-300">${s.avgDays !== null ? `Every ~${s.avgDays}d` : '1st buy'}</td>
+          <td class="py-2.5 px-2 text-slate-400">${s.lastBought}</td>
+          <td class="py-2.5 px-2 text-slate-300">$${s.lastPrice.toFixed(2)}</td>
+          <td class="py-2.5 pl-2 text-right font-semibold text-emerald-400">$${s.totalSpent.toFixed(2)}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function runAiAnalysis() {
+      const apiKey = localStorage.getItem('stockpulse_gemini_key');
+      if (!apiKey) {
+        alert('Please add your Gemini API key in ⚙️ Settings first.');
+        return openSettingsModal();
+      }
+
+      const outEl = document.getElementById('aiAnalysisOutput');
+      const btn = document.getElementById('btnRunAi');
+      btn.disabled = true;
+      btn.textContent = 'Analyzing...';
+      outEl.textContent = 'Reviewing your freezer inventory, thawing queue, pantry stock, and spending habits...';
+
+      try {
+        const summaryPayload = {
+          inventory: Object.values(appData.inventory),
+          thawingInFridge: appData.thawing,
+          recentReceipts: appData.receipts.slice(-15),
+          frequencyStats: computeFrequencyStats().slice(0, 25)
+        };
+
+        const prompt = `You are a practical household kitchen & grocery cost analyst. Analyze this household's current inventory (Deep Freezer, Fridge Freezer, Fridge, Upstairs Pantry, Downstairs Pantry), items currently thawing in the fridge, and recent grocery receipt history.
+
+Provide a crisp, actionable breakdown with 3 short sections:
+1. 💰 **Spending & Cost Insights:** Store patterns, biggest spend drivers, and any price/frequency observations.
+2. 🍽️ **Use-First Meal Ideas:** 3 practical meal ideas prioritizing what is currently thawing in the fridge or stocked in the freezers/pantry so nothing goes to waste.
+3. 🛒 **Smart Restock & Waste Alerts:** Items running low in the freezers or overdue based on purchase frequency.
+
+Data:
+${JSON.stringify(summaryPayload)}`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        });
+
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        outEl.textContent = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No analysis returned.';
+      } catch (err) {
+        outEl.textContent = 'Analysis error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Analyze Stock & Spend';
+      }
+    }
+
+    // ==================== MANUAL ADD & SETTINGS MODALS ====================
+    function openManualAddModal() {
+      document.getElementById('manItemName').value = '';
+      document.getElementById('manItemZone').value = currentZone;
+      document.getElementById('manItemQty').value = 1;
+      document.getElementById('manualAddModal').classList.remove('hidden');
+    }
+
+    function closeManualAddModal() {
+      document.getElementById('manualAddModal').classList.add('hidden');
+    }
+
+    function saveManualItem() {
+      const name = document.getElementById('manItemName').value.trim();
+      const zone = document.getElementById('manItemZone').value;
+      const qty = parseInt(document.getElementById('manItemQty').value, 10) || 1;
+      if (!name) return alert('Enter an item name.');
+      upsertInventoryItem(name, zone, qty, new Date().toISOString().slice(0, 10), 0);
+      persistState();
+      closeManualAddModal();
+    }
+
+    function openSettingsModal() {
+      document.getElementById('cfgGeminiKey').value = localStorage.getItem('stockpulse_gemini_key') || '';
+      document.getElementById('cfgRoomId').value = localStorage.getItem('stockpulse_room_id') || '';
+      document.getElementById('cfgFirebaseJson').value = localStorage.getItem('stockpulse_firebase_cfg') || '';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function saveSettings() {
+      const key = document.getElementById('cfgGeminiKey').value.trim();
+      const room = document.getElementById('cfgRoomId').value.trim();
+      const fb = document.getElementById('cfgFirebaseJson').value.trim();
+
+      if (key) localStorage.setItem('stockpulse_gemini_key', key);
+      else localStorage.removeItem('stockpulse_gemini_key');
+
+      if (room) localStorage.setItem('stockpulse_room_id', room);
+      else localStorage.removeItem('stockpulse_room_id');
+
+      if (fb) {
+        try {
+          JSON.parse(fb);
+          localStorage.setItem('stockpulse_firebase_cfg', fb);
+        } catch (e) {
+          return alert('Invalid Firebase JSON format.');
+        }
+      } else {
+        localStorage.removeItem('stockpulse_firebase_cfg');
+      }
+
+      closeSettingsModal();
+      initFirebaseIfConfigured();
+    }
+
+    function loadSampleData() {
+      if (!confirm('Load sample freezer, pantry, and receipt data to test the app?')) return;
+      appData = {
+        inventory: {
+          'brownnaan__deep_freezer': { id: 'brownnaan__deep_freezer', name: 'Brown Naan (Bags)', zone: 'deep_freezer', qty: 4, inStock: true, lastBought: '2026-12-05', lastPrice: 6.99 },
+          'chickenbreast__deep_freezer': { id: 'chickenbreast__deep_freezer', name: 'Chicken Breast (Bags)', zone: 'deep_freezer', qty: 3, inStock: true, lastBought: '2026-12-12', lastPrice: 18.49 },
+          'lambroast__deep_freezer': { id: 'lambroast__deep_freezer', name: 'Lamb Roast (Bags)', zone: 'deep_freezer', qty: 2, inStock: true, lastBought: '2026-11-28', lastPrice: 24.99 },
+          'frozenpeas__fridge_freezer': { id: 'frozenpeas__fridge_freezer', name: 'Frozen Green Peas', zone: 'fridge_freezer', qty: 2, inStock: true, lastBought: '2026-12-12', lastPrice: 2.49 },
+          'croissants__fridge_freezer': { id: 'croissants__fridge_freezer', name: 'Butter Croissants (Box)', zone: 'fridge_freezer', qty: 1, inStock: true, lastBought: '2026-12-05', lastPrice: 8.99 },
+          'wholemilk__fridge': { id: 'wholemilk__fridge', name: 'Whole Milk', zone: 'fridge', qty: 1, inStock: true, lastBought: '2026-12-12', lastPrice: 3.89 },
+          'greekyogurt__fridge': { id: 'greekyogurt__fridge', name: 'Greek Yogurt', zone: 'fridge', qty: 1, inStock: true, lastBought: '2026-12-12', lastPrice: 5.49 },
+          'eggs__fridge': { id: 'eggs__fridge', name: 'Pasture Eggs (18ct)', zone: 'fridge', qty: 1, inStock: false, lastBought: '2026-11-30', lastPrice: 6.29 },
+          'oliveoil__upstairs_pantry': { id: 'oliveoil__upstairs_pantry', name: 'Extra Virgin Olive Oil', zone: 'upstairs_pantry', qty: 1, inStock: true, lastBought: '2026-11-18', lastPrice: 14.99 },
+          'basmatirice__downstairs_pantry': { id: 'basmatirice__downstairs_pantry', name: 'Basmati Rice (20lb Bag)', zone: 'downstairs_pantry', qty: 1, inStock: true, lastBought: '2026-11-18', lastPrice: 22.99 }
+        },
+        thawing: [
+          { id: 'thaw_demo_1', name: 'Chicken Breast (Bags)', fromZone: 'deep_freezer', movedAt: new Date(Date.now() - 86400000).toISOString() }
+        ],
+        receipts: [
+          {
+            id: 'rec_demo_1', store: 'Costco', date: '2026-11-18', total: 142.50,
+            items: [
+              { name: 'Basmati Rice (20lb Bag)', qty: 1, price: 22.99, zone: 'downstairs_pantry' },
+              { name: 'Chicken Breast (Bags)', qty: 2, price: 36.98, zone: 'deep_freezer' },
+              { name: 'Extra Virgin Olive Oil', qty: 1, price: 14.99, zone: 'upstairs_pantry' }
+            ]
+          },
+          {
+            id: 'rec_demo_2', store: "Woodman's", date: '2026-12-12', total: 88.35,
+            items: [
+              { name: 'Chicken Breast (Bags)', qty: 1, price: 18.49, zone: 'deep_freezer' },
+              { name: 'Whole Milk', qty: 1, price: 3.89, zone: 'fridge' },
+              { name: 'Greek Yogurt', qty: 1, price: 5.49, zone: 'fridge' },
+              { name: 'Frozen Green Peas', qty: 2, price: 4.98, zone: 'fridge_freezer' }
+            ]
+          }
+        ]
+      };
+      persistState();
+      closeSettingsModal();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+  </script>
+</body>
+</html>
