@@ -126,7 +126,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">Get Next Time (Out or ≤ 25% Left)</h2>
-            <p class="text-sm text-slate-600">Shows items to buy—or highlights if you already have backup stock in another zone</p>
+            <p class="text-sm text-slate-600">Shows items to buy—or highlights if you already have backup pieces in another zone</p>
           </div>
           <button onclick="copyRestockList()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-sm font-extrabold text-white shrink-0 shadow-xs">
             📋 Copy List
@@ -141,7 +141,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Receipt History</h2>
-          <p class="text-sm text-slate-600">Tap Edit on any receipt to unify store names (e.g. Costco) or adjust items</p>
+          <p class="text-sm text-slate-600">Tap Edit on any receipt to unify store names (e.g. Costco) or adjust pack pieces</p>
         </div>
         <button onclick="openScanModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-extrabold shadow-xs">
           + Add Receipt
@@ -206,7 +206,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-base font-extrabold text-slate-900">Purchase Frequency & Price History</h3>
-            <p class="text-sm text-slate-500">Automatically calculated from your scanned receipts</p>
+            <p class="text-sm text-slate-500">Uses receipt line prices (not multiplied by pieces) so totals stay exact</p>
           </div>
           <input type="text" id="freqSearch" oninput="renderFrequencyTable()" placeholder="Filter items..." class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 w-full sm:w-52" />
         </div>
@@ -215,10 +215,10 @@
             <thead>
               <tr class="border-b border-slate-200 text-slate-600 font-bold">
                 <th class="py-2.5 pr-2">Item</th>
-                <th class="py-2.5 px-2">Units Bought</th>
+                <th class="py-2.5 px-2">Pieces Bought</th>
                 <th class="py-2.5 px-2">Avg Frequency</th>
                 <th class="py-2.5 px-2">Last Bought</th>
-                <th class="py-2.5 px-2">Last Price</th>
+                <th class="py-2.5 px-2">Last Pack $</th>
                 <th class="py-2.5 pl-2 text-right">Total Spent</th>
               </tr>
             </thead>
@@ -235,7 +235,7 @@
     <div class="bg-white border border-slate-200 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-extrabold text-slate-900">Split / Move Item</h3>
+          <h3 class="text-lg font-extrabold text-slate-900">Split / Move Pieces</h3>
           <p id="moveModalSubtitle" class="text-sm text-slate-600 font-medium"></p>
         </div>
         <button onclick="closeMoveModal()" class="text-slate-400 hover:text-slate-800 text-xl">✕</button>
@@ -246,7 +246,7 @@
           <select id="moveTargetZone" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-semibold text-slate-900"></select>
         </div>
         <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1">Quantity to Move</label>
+          <label class="block text-sm font-bold text-slate-700 mb-1">Pieces to Move</label>
           <div class="flex items-center gap-3">
             <input type="number" id="moveQtyInput" min="1" value="1" class="w-28 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-extrabold text-slate-900 text-center" />
             <span id="moveMaxHint" class="text-sm text-slate-500 font-medium"></span>
@@ -258,7 +258,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeMoveModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-sm font-bold text-slate-700">Cancel</button>
-        <button onclick="confirmSplitMove()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-sm font-extrabold">Move Now</button>
+        <button onclick="confirmSplitMove()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-sm font-extrabold">Move Pieces</button>
       </div>
     </div>
   </div>
@@ -323,15 +323,15 @@
               <input type="date" id="recDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Grocery Total ($)</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Receipt Total ($)</label>
               <input type="number" step="0.01" id="recTotal" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900" />
             </div>
           </div>
 
-          <div class="flex items-center justify-between">
-            <span class="text-xs sm:text-sm font-bold text-slate-700">Items (adjust Qty for multi-packs, pick existing name, or ✕ remove)</span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-slate-700">Name • Zone • <b>Pcs</b> (e.g. 4 boxes) • <b>Price $</b> (1 pack price) • ✕</span>
             <div class="flex items-center gap-3">
-              <button onclick="recalcTotalFromRows()" class="text-xs sm:text-sm text-sky-700 hover:underline font-bold">Sum Items</button>
+              <button onclick="recalcTotalFromRows()" class="text-xs sm:text-sm text-sky-700 hover:underline font-bold">Sum Prices</button>
               <button onclick="addReviewRow()" class="text-xs sm:text-sm text-emerald-700 hover:underline font-bold">+ Add Row</button>
             </div>
           </div>
@@ -362,7 +362,7 @@
       <div class="space-y-3">
         <div>
           <label class="block text-sm font-bold text-slate-700 mb-1">Item Name</label>
-          <input type="text" id="manItemName" list="existingItemsList" placeholder="e.g. Whole Milk (Half Gallon), Creme Brulee" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base text-slate-900" />
+          <input type="text" id="manItemName" list="existingItemsList" placeholder="e.g. Brami Pasta, Whole Milk (Half Gallon)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base text-slate-900" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -376,7 +376,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">Quantity / Pack Count</label>
+            <label class="block text-sm font-bold text-slate-700 mb-1">Pieces / Boxes</label>
             <input type="number" id="manItemQty" value="1" min="1" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-base text-slate-900" />
           </div>
         </div>
@@ -481,7 +481,7 @@
         pillIdle: 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100',
         cardBorder: 'border-l-4 border-l-indigo-500',
         banner: 'bg-gradient-to-r from-indigo-50 to-violet-50 text-indigo-950 border-indigo-200',
-        helper: 'Track exact count & % remaining. Tap "Move / Split" to shift any quantity to another freezer or Fridge.'
+        helper: 'Track exact pieces & % remaining. Tap "Move / Split" to shift any number of pieces to another freezer or Fridge.'
       },
       fridge_freezer: {
         label: 'Fridge Freezer',
@@ -490,7 +490,7 @@
         pillIdle: 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100',
         cardBorder: 'border-l-4 border-l-sky-500',
         banner: 'bg-gradient-to-r from-sky-50 to-blue-50 text-sky-950 border-sky-200',
-        helper: 'Everyday freezer items with Qty & % remaining. Tap "Move / Split" to move part or all to Fridge or Deep Freezer.'
+        helper: 'Everyday freezer items with Pieces & % remaining. Tap "Move / Split" to move part or all to Fridge or Deep Freezer.'
       },
       fridge: {
         label: 'Fridge',
@@ -508,7 +508,7 @@
         pillIdle: 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100',
         cardBorder: 'border-l-4 border-l-amber-500',
         banner: 'bg-gradient-to-r from-amber-50 to-orange-50 text-amber-950 border-amber-200',
-        helper: 'Daily pantry items. Track pack count & % left, or pull part of bulk stock from Downstairs Pantry.'
+        helper: 'Daily pantry items. Track boxes/pieces & % left, or pull part of bulk stock from Downstairs Pantry.'
       },
       downstairs_pantry: {
         label: 'Downstairs Pantry',
@@ -517,7 +517,7 @@
         pillIdle: 'bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100',
         cardBorder: 'border-l-4 border-l-purple-500',
         banner: 'bg-gradient-to-r from-purple-50 to-fuchsia-50 text-purple-950 border-purple-200',
-        helper: 'Bulk & backup pantry items. Tap "Move / Split" to send any number of units upstairs.'
+        helper: 'Bulk & backup pantry items. Tap "Move / Split" to send e.g. 2 of 4 Brami Pasta boxes upstairs.'
       }
     };
 
@@ -764,6 +764,11 @@
           </button>`
         ).join(' ');
 
+        const unitPrice = Number(item.unitPrice || 0);
+        const priceMeta = item.lastPackPrice
+          ? `Pack $${Number(item.lastPackPrice).toFixed(2)}${unitPrice > 0 && item.lastPackPieces > 1 ? ` (~$${unitPrice.toFixed(2)}/pc)` : ''}`
+          : '';
+
         return `
           <div class="card-light ${zMeta.cardBorder} rounded-2xl p-4 flex flex-wrap md:flex-nowrap items-center justify-between gap-3 ${isOut ? 'opacity-75 bg-slate-50' : ''}">
             <div class="min-w-0 flex-1">
@@ -775,7 +780,7 @@
               </div>
               <div class="text-xs sm:text-sm text-slate-500 mt-0.5 font-medium">
                 ${item.lastBought ? `Last bought: ${item.lastBought}` : 'Manual entry'}
-                ${item.lastPrice ? ` • <span class="text-emerald-700 font-bold">$${Number(item.lastPrice).toFixed(2)}</span>` : ''}
+                ${priceMeta ? ` • <span class="text-emerald-700 font-bold">${priceMeta}</span>` : ''}
               </div>
             </div>
 
@@ -786,10 +791,10 @@
                 </button>
               ` : ''}
 
-              <!-- Pack / Unit Qty -->
+              <!-- Pieces / Boxes Count -->
               <div class="flex items-center bg-slate-100 rounded-xl border border-slate-300 px-1.5 py-0.5">
                 <button onclick="adjustItemQty('${item.id}', -1)" class="w-7 h-8 text-base text-slate-800 font-extrabold hover:text-slate-950">-</button>
-                <span class="px-2 text-sm sm:text-base font-extrabold text-slate-900" title="Units / Containers">${qty}</span>
+                <span class="px-2 text-sm sm:text-base font-extrabold text-slate-900" title="Pieces / Boxes in this zone">${qty}</span>
                 <button onclick="adjustItemQty('${item.id}', 1)" class="w-7 h-8 text-base text-slate-800 font-extrabold hover:text-slate-950">+</button>
               </div>
 
@@ -820,7 +825,7 @@
       if (qty <= 0) return;
 
       movingItemId = id;
-      document.getElementById('moveModalSubtitle').textContent = `${item.name} • Currently ${qty} in ${ZONES[item.zone].label}`;
+      document.getElementById('moveModalSubtitle').textContent = `${item.name} • Currently ${qty} pc in ${ZONES[item.zone].label}`;
 
       const select = document.getElementById('moveTargetZone');
       select.innerHTML = Object.keys(ZONES)
@@ -830,7 +835,7 @@
 
       const qtyInput = document.getElementById('moveQtyInput');
       qtyInput.max = qty;
-      qtyInput.value = 1;
+      qtyInput.value = qty > 1 ? Math.floor(qty / 2) : 1;
       document.getElementById('moveMaxHint').textContent = `of ${qty} available`;
 
       updateMoveThawNote();
@@ -857,13 +862,19 @@
       const { qty: currentQty } = getEffectiveState(item);
       const moveQty = Math.min(currentQty, Math.max(1, parseInt(document.getElementById('moveQtyInput').value, 10) || 1));
 
+      const priceMeta = {
+        lastPackPrice: item.lastPackPrice || 0,
+        lastPackPieces: item.lastPackPieces || 1,
+        unitPrice: item.unitPrice || 0
+      };
+
       if (moveQty >= currentQty) {
         delete appData.inventory[movingItemId];
       } else {
         item.qty = currentQty - moveQty;
       }
 
-      upsertInventoryItem(item.name, targetZone, moveQty, item.lastBought, item.lastPrice, true);
+      upsertInventoryItem(item.name, targetZone, moveQty, item.lastBought, priceMeta, true);
 
       if ((item.zone === 'deep_freezer' || item.zone === 'fridge_freezer') && targetZone === 'fridge') {
         appData.thawing.unshift({
@@ -929,7 +940,8 @@
       persistState();
     }
 
-    function upsertInventoryItem(name, zone, qty, dateStr, price, addQty = true) {
+    // Price metadata is kept separately from pieces so moving/splitting never multiplies spend.
+    function upsertInventoryItem(name, zone, pieces, dateStr, priceMeta, addPieces = true) {
       const cleanName = name.trim();
       const norm = normalizeName(cleanName);
       if (!norm) return;
@@ -937,22 +949,30 @@
       const targetId = `${norm}__${zone}`;
       const existing = appData.inventory[targetId];
       const canonicalName = existing ? existing.name : cleanName;
-      const incomingQty = Math.max(1, Number(qty) || 1);
-      const prevQty = existing ? getEffectiveState(existing).qty : 0;
+      const incomingPieces = Math.max(1, Number(pieces) || 1);
+      const prevPieces = existing ? getEffectiveState(existing).qty : 0;
 
-      const nextQty = existing
-        ? (addQty ? prevQty + incomingQty : Math.max(prevQty, incomingQty))
-        : incomingQty;
+      const nextPieces = existing
+        ? (addPieces ? prevPieces + incomingPieces : Math.max(prevPieces, incomingPieces))
+        : incomingPieces;
+
+      const packPrice = typeof priceMeta === 'object' ? (priceMeta.lastPackPrice || 0) : (Number(priceMeta) || 0);
+      const packPieces = typeof priceMeta === 'object' ? (priceMeta.lastPackPieces || incomingPieces) : incomingPieces;
+      const unitPrice = typeof priceMeta === 'object' && priceMeta.unitPrice
+        ? priceMeta.unitPrice
+        : (packPrice > 0 ? packPrice / Math.max(1, packPieces) : 0);
 
       appData.inventory[targetId] = {
         id: targetId,
         name: canonicalName,
         zone,
-        qty: nextQty,
+        qty: nextPieces,
         pctLeft: 100,
         inStock: true,
         lastBought: dateStr || existing?.lastBought || '',
-        lastPrice: price || existing?.lastPrice || 0
+        lastPackPrice: packPrice || existing?.lastPackPrice || 0,
+        lastPackPieces: packPieces || existing?.lastPackPieces || 1,
+        unitPrice: unitPrice || existing?.unitPrice || 0
       };
     }
 
@@ -969,11 +989,11 @@
         const { qty, pct } = getEffectiveState(i);
         const others = getOtherLocations(i);
         const statusDesc = (qty === 0 || pct === 0)
-          ? '0 qty • Out of stock'
-          : `Qty: ${qty} • Only ${pct}% left (${100 - pct}% finished)`;
+          ? '0 pc • Out of stock'
+          : `Qty: ${qty} pc • Only ${pct}% left (${100 - pct}% finished)`;
 
         const backupHtml = others.length > 0
-          ? `<div class="text-xs text-indigo-700 font-bold mt-1">💡 Backup stock: ${others.map(o => `${o.eff.qty} in ${ZONES[o.zone].label}`).join(', ')}</div>`
+          ? `<div class="text-xs text-indigo-700 font-bold mt-1">💡 Backup stock: ${others.map(o => `${o.eff.qty} pc in ${ZONES[o.zone].label}`).join(', ')}</div>`
           : '';
 
         return `
@@ -1036,11 +1056,14 @@
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5 pt-1">
-            ${(r.items || []).map(it => `
-              <span class="px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
-                ${it.qty > 1 ? `${it.qty}x ` : ''}${escapeHtml(it.name)} <span class="text-slate-400">(${ZONES[it.zone]?.short || ''})</span>
-              </span>
-            `).join('')}
+            ${(r.items || []).map(it => {
+              const pcs = it.pieces || it.qty || 1;
+              return `
+                <span class="px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
+                  ${pcs > 1 ? `${pcs} pcs ` : ''}${escapeHtml(it.name)} <span class="text-emerald-700 font-bold">$${Number(it.price || 0).toFixed(2)}</span> <span class="text-slate-400">(${ZONES[it.zone]?.short || ''})</span>
+                </span>
+              `;
+            }).join('')}
           </div>
         </div>
       `).join('');
@@ -1065,7 +1088,12 @@
 
       const container = document.getElementById('reviewItemsContainer');
       container.innerHTML = '';
-      (rec.items || []).forEach(it => addReviewRow(it));
+      (rec.items || []).forEach(it => addReviewRow({
+        name: it.name,
+        zone: it.zone,
+        pieces: it.pieces || it.qty || 1,
+        price: it.price
+      }));
       if (!rec.items || rec.items.length === 0) addReviewRow();
 
       document.getElementById('scanModal').classList.remove('hidden');
@@ -1081,12 +1109,14 @@
     const RECEIPT_SYSTEM_PROMPT = `Extract ONLY grocery/food/drink items from this receipt as strict JSON.
 Rules:
 1. EXCLUDE non-grocery items (clothing, leggings, pajamas, dresses, tops, bandages/first-aid, electronics, hardware).
-2. Expand abbreviated store codes into clean, readable grocery names (e.g., "KS ORG EGGS" -> "Kirkland Organic Eggs", "KS FRNCH FRY" -> "Kirkland French Fries", "KS CHS PIZZA" -> "Kirkland Cheese Pizza").
-3. Detect multi-pack unit counts when obvious on wholesale items (e.g., Costco milk packs -> qty 3 if 3-pack, Creme Brulee 8-pack -> qty 8) while keeping the item's total line price in "price".
+2. Expand abbreviated store codes into clean, readable grocery names (e.g., "KS ORG EGGS" -> "Kirkland Organic Eggs", "BRAMI PASTA" -> "Brami Pasta").
+3. For wholesale/Costco multi-packs where one price buys multiple pieces/boxes/jars:
+   - Put the SINGLE receipt line price (after coupons) in "price".
+   - Put the physical count of individual pieces/boxes/jars in "pieces" (e.g., Brami Pasta 4-pack -> pieces: 4, Costco milk 3-pack -> pieces: 3, Creme Brulee 8-pack -> pieces: 8).
 4. Subtract instant coupon/rebate lines (lines ending in "-" like "/1920744 3.00-" or "/2046227 2.50-") directly from the matching item's price so each item has its net price.
 5. If a Costco barcode like 21149101006552612102039 is present, extract the YYMMDD date (261210 -> 2026-12-10).
 6. Use clean, standardized store names (e.g. "Costco", not "Costco Wholesale").
-7. Calculate "total" as the sum of the net grocery items extracted.
+7. Calculate "total" as the sum of the net grocery item prices extracted.
 8. Assign each item to ONLY one of these exact zone keys:
    - "deep_freezer" (bulk frozen meats, frozen fries, frozen pizza, frozen breads/naan, frozen meals)
    - "fridge_freezer" (everyday frozen veggies, frozen fruit, ice cream, ice)
@@ -1100,7 +1130,7 @@ Return ONLY raw JSON matching this schema:
   "date": "YYYY-MM-DD",
   "total": 0.00,
   "items": [
-    { "name": "Clean Item Name", "qty": 1, "price": 0.00, "zone": "fridge" }
+    { "name": "Clean Item Name", "pieces": 4, "price": 14.99, "zone": "downstairs_pantry" }
   ]
 }`;
 
@@ -1271,28 +1301,34 @@ Return ONLY raw JSON matching this schema:
       let sum = 0;
       (parsed.items || []).forEach(it => {
         sum += Number(it.price) || 0;
-        addReviewRow(it);
+        addReviewRow({
+          name: it.name,
+          zone: it.zone,
+          pieces: it.pieces || it.qty || 1,
+          price: it.price
+        });
       });
       if (!parsed.items || parsed.items.length === 0) addReviewRow();
 
       document.getElementById('recTotal').value = parsed.total ? Number(parsed.total).toFixed(2) : sum.toFixed(2);
     }
 
-    function addReviewRow(item = { name: '', qty: 1, price: '', zone: 'fridge' }) {
+    function addReviewRow(item = { name: '', pieces: 1, price: '', zone: 'fridge' }) {
       const container = document.getElementById('reviewItemsContainer');
       const row = document.createElement('div');
       row.className = 'review-row grid grid-cols-12 gap-1.5 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200';
+      const pcs = item.pieces || item.qty || 1;
       row.innerHTML = `
         <input type="text" list="existingItemsList" class="rev-name col-span-4 bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-sm text-slate-900" placeholder="Item name" value="${escapeHtml(item.name || '')}" />
-        <select class="rev-zone col-span-4 bg-white border border-slate-300 rounded-lg px-2 py-2 text-xs sm:text-sm text-slate-900">
-          <option value="deep_freezer" ${item.zone === 'deep_freezer' ? 'selected' : ''}>Deep Freezer</option>
-          <option value="fridge_freezer" ${item.zone === 'fridge_freezer' ? 'selected' : ''}>Fridge Freezer</option>
+        <select class="rev-zone col-span-3 bg-white border border-slate-300 rounded-lg px-1.5 py-2 text-xs sm:text-sm text-slate-900">
+          <option value="deep_freezer" ${item.zone === 'deep_freezer' ? 'selected' : ''}>Deep Frz</option>
+          <option value="fridge_freezer" ${item.zone === 'fridge_freezer' ? 'selected' : ''}>Fridge Frz</option>
           <option value="fridge" ${item.zone === 'fridge' ? 'selected' : ''}>Fridge</option>
-          <option value="upstairs_pantry" ${item.zone === 'upstairs_pantry' ? 'selected' : ''}>Upstairs Pantry</option>
-          <option value="downstairs_pantry" ${item.zone === 'downstairs_pantry' ? 'selected' : ''}>Downstairs Pantry</option>
+          <option value="upstairs_pantry" ${item.zone === 'upstairs_pantry' ? 'selected' : ''}>Upstairs</option>
+          <option value="downstairs_pantry" ${item.zone === 'downstairs_pantry' ? 'selected' : ''}>Downstairs</option>
         </select>
-        <input type="number" title="Pack / Unit Qty" class="rev-qty col-span-1 bg-white border border-slate-300 rounded-lg px-1 py-2 text-sm text-slate-900 text-center" value="${item.qty || 1}" min="1" />
-        <input type="number" step="0.01" class="rev-price col-span-2 bg-white border border-slate-300 rounded-lg px-2 py-2 text-sm text-slate-900" placeholder="$" value="${item.price !== '' && item.price !== undefined ? Number(item.price).toFixed(2) : ''}" />
+        <input type="number" title="Pieces / Boxes in pack" class="rev-pcs col-span-2 bg-white border border-slate-300 rounded-lg px-1 py-2 text-sm font-bold text-slate-900 text-center" value="${pcs}" min="1" placeholder="Pcs" />
+        <input type="number" step="0.01" title="Receipt line price (1 pack)" class="rev-price col-span-2 bg-white border border-slate-300 rounded-lg px-2 py-2 text-sm text-slate-900" placeholder="$" value="${item.price !== '' && item.price !== undefined ? Number(item.price).toFixed(2) : ''}" />
         <button type="button" onclick="removeReviewRow(this)" title="Delete line" class="col-span-1 h-8 rounded-lg bg-white hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-sm font-bold border border-slate-200 flex items-center justify-center">✕</button>
       `;
       container.appendChild(row);
@@ -1322,10 +1358,10 @@ Return ONLY raw JSON matching this schema:
       rows.forEach(r => {
         const name = r.querySelector('.rev-name').value.trim();
         const zone = r.querySelector('.rev-zone').value;
-        const qty = parseInt(r.querySelector('.rev-qty').value, 10) || 1;
+        const pieces = Math.max(1, parseInt(r.querySelector('.rev-pcs').value, 10) || 1);
         const price = parseFloat(r.querySelector('.rev-price').value) || 0;
         if (name) {
-          items.push({ name, zone, qty, price });
+          items.push({ name, zone, pieces, qty: pieces, price });
           sumPrices += price;
         }
       });
@@ -1340,7 +1376,14 @@ Return ONLY raw JSON matching this schema:
         if (idx !== -1) {
           appData.receipts[idx] = { ...appData.receipts[idx], store, date, total, items };
         }
-        items.forEach(it => upsertInventoryItem(it.name, it.zone, it.qty, date, it.price, false));
+        items.forEach(it => upsertInventoryItem(
+          it.name,
+          it.zone,
+          it.pieces,
+          date,
+          { lastPackPrice: it.price, lastPackPieces: it.pieces, unitPrice: it.price / it.pieces },
+          false
+        ));
       } else {
         appData.receipts.push({
           id: 'rec_' + Date.now(),
@@ -1349,7 +1392,14 @@ Return ONLY raw JSON matching this schema:
           total,
           items
         });
-        items.forEach(it => upsertInventoryItem(it.name, it.zone, it.qty, date, it.price, true));
+        items.forEach(it => upsertInventoryItem(
+          it.name,
+          it.zone,
+          it.pieces,
+          date,
+          { lastPackPrice: it.price, lastPackPieces: it.pieces, unitPrice: it.price / it.pieces },
+          true
+        ));
       }
 
       persistState();
@@ -1432,9 +1482,9 @@ Return ONLY raw JSON matching this schema:
           const key = normalizeName(it.name);
           if (!key) return;
           if (!map[key]) {
-            map[key] = { name: it.name.trim(), dates: [], prices: [], count: 0, totalSpent: 0 };
+            map[key] = { name: it.name.trim(), dates: [], prices: [], piecesBought: 0, totalSpent: 0 };
           }
-          map[key].count += (Number(it.qty) || 1);
+          map[key].piecesBought += (Number(it.pieces || it.qty) || 1);
           map[key].totalSpent += (Number(it.price) || 0);
           if (r.date) map[key].dates.push(r.date);
           if (it.price) map[key].prices.push(Number(it.price));
@@ -1453,10 +1503,10 @@ Return ONLY raw JSON matching this schema:
         return {
           ...entry,
           lastBought: uniqueDates[uniqueDates.length - 1] || 'N/A',
-          lastPrice: entry.prices[entry.prices.length - 1] || 0,
+          lastPackPrice: entry.prices[entry.prices.length - 1] || 0,
           avgDays
         };
-      }).sort((a, b) => b.count - a.count);
+      }).sort((a, b) => b.piecesBought - a.piecesBought);
     }
 
     function renderFrequencyTable() {
@@ -1472,10 +1522,10 @@ Return ONLY raw JSON matching this schema:
       tbody.innerHTML = stats.map(s => `
         <tr>
           <td class="py-3 pr-2 font-bold text-slate-900">${escapeHtml(s.name)}</td>
-          <td class="py-3 px-2 text-slate-700 font-semibold">${s.count}x</td>
+          <td class="py-3 px-2 text-slate-700 font-semibold">${s.piecesBought} pc</td>
           <td class="py-3 px-2 text-sky-700 font-bold">${s.avgDays !== null ? `Every ~${s.avgDays}d` : '1st buy'}</td>
           <td class="py-3 px-2 text-slate-500">${s.lastBought}</td>
-          <td class="py-3 px-2 text-slate-700 font-medium">$${s.lastPrice.toFixed(2)}</td>
+          <td class="py-3 px-2 text-slate-700 font-medium">$${s.lastPackPrice.toFixed(2)}</td>
           <td class="py-3 pl-2 text-right font-extrabold text-emerald-700">$${s.totalSpent.toFixed(2)}</td>
         </tr>
       `).join('');
@@ -1503,12 +1553,12 @@ Return ONLY raw JSON matching this schema:
           frequencyStats: computeFrequencyStats().slice(0, 25)
         };
 
-        const prompt = `You are a practical household kitchen & grocery cost analyst. Analyze this household's current inventory (Deep Freezer, Fridge Freezer, Fridge, Upstairs Pantry, Downstairs Pantry), items currently thawing in the fridge, items running low (<=25% remaining or 0 qty), and recent grocery receipt history.
+        const prompt = `You are a practical household kitchen & grocery cost analyst. Analyze this household's current inventory (Deep Freezer, Fridge Freezer, Fridge, Upstairs Pantry, Downstairs Pantry), items currently thawing in the fridge, items running low (<=25% remaining or 0 pc), and recent grocery receipt history.
 
 Provide a crisp, actionable breakdown with 3 short sections:
 1. 💰 **Spending & Cost Insights:** Store patterns, biggest spend drivers, and any price/frequency observations.
 2. 🍽️ **Use-First Meal Ideas:** 3 practical meal ideas prioritizing what is currently thawing in the fridge or stocked in the freezers/pantry so nothing goes to waste.
-3. 🛒 **Smart Restock & Waste Alerts:** Items running low in percentage or count (noting if backup stock exists in another zone), or overdue based on purchase frequency.
+3. 🛒 **Smart Restock & Waste Alerts:** Items running low in percentage or pieces (noting if backup stock exists in another zone), or overdue based on purchase frequency.
 
 Data:
 ${JSON.stringify(summaryPayload)}`;
@@ -1551,7 +1601,7 @@ ${JSON.stringify(summaryPayload)}`;
       const zone = document.getElementById('manItemZone').value;
       const qty = parseInt(document.getElementById('manItemQty').value, 10) || 1;
       if (!name) return alert('Enter an item name.');
-      upsertInventoryItem(name, zone, qty, new Date().toISOString().slice(0, 10), 0, true);
+      upsertInventoryItem(name, zone, qty, new Date().toISOString().slice(0, 10), { lastPackPrice: 0, lastPackPieces: qty, unitPrice: 0 }, true);
       persistState();
       closeManualAddModal();
     }
@@ -1597,24 +1647,23 @@ ${JSON.stringify(summaryPayload)}`;
       if (!confirm('Load sample freezer, pantry, and receipt data to test the app?')) return;
       appData = {
         inventory: {
-          'brownnaan__deep_freezer': { id: 'brownnaan__deep_freezer', name: 'Brown Naan (Bags)', zone: 'deep_freezer', qty: 3, pctLeft: 100, inStock: true, lastBought: '2026-12-05', lastPrice: 6.99 },
-          'brownnaan__fridge_freezer': { id: 'brownnaan__fridge_freezer', name: 'Brown Naan (Bags)', zone: 'fridge_freezer', qty: 1, pctLeft: 100, inStock: true, lastBought: '2026-12-05', lastPrice: 6.99 },
-          'chickenbreast__deep_freezer': { id: 'chickenbreast__deep_freezer', name: 'Chicken Breast (Bags)', zone: 'deep_freezer', qty: 3, pctLeft: 100, inStock: true, lastBought: '2026-12-12', lastPrice: 18.49 },
-          'wholemilk__fridge': { id: 'wholemilk__fridge', name: 'Whole Milk (Half Gallon)', zone: 'fridge', qty: 3, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPrice: 11.79 },
-          'cremebrulee__fridge': { id: 'cremebrulee__fridge', name: 'Creme Brulee (Jars)', zone: 'fridge', qty: 8, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPrice: 7.99 },
-          'greekyogurt__fridge': { id: 'greekyogurt__fridge', name: 'Greek Yogurt', zone: 'fridge', qty: 1, pctLeft: 20, inStock: true, lastBought: '2026-12-05', lastPrice: 5.49 },
-          'oliveoil__upstairs_pantry': { id: 'oliveoil__upstairs_pantry', name: 'Extra Virgin Olive Oil', zone: 'upstairs_pantry', qty: 0, pctLeft: 0, inStock: false, lastBought: '2026-11-18', lastPrice: 14.99 },
-          'oliveoil__downstairs_pantry': { id: 'oliveoil__downstairs_pantry', name: 'Extra Virgin Olive Oil', zone: 'downstairs_pantry', qty: 2, pctLeft: 100, inStock: true, lastBought: '2026-11-18', lastPrice: 14.99 }
+          'bramipasta__downstairs_pantry': { id: 'bramipasta__downstairs_pantry', name: 'Brami Pasta', zone: 'downstairs_pantry', qty: 2, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPackPrice: 14.99, lastPackPieces: 4, unitPrice: 3.75 },
+          'bramipasta__upstairs_pantry': { id: 'bramipasta__upstairs_pantry', name: 'Brami Pasta', zone: 'upstairs_pantry', qty: 2, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPackPrice: 14.99, lastPackPieces: 4, unitPrice: 3.75 },
+          'brownnaan__deep_freezer': { id: 'brownnaan__deep_freezer', name: 'Brown Naan (Bags)', zone: 'deep_freezer', qty: 3, pctLeft: 100, inStock: true, lastBought: '2026-12-05', lastPackPrice: 6.99, lastPackPieces: 4, unitPrice: 1.75 },
+          'wholemilk__fridge': { id: 'wholemilk__fridge', name: 'Whole Milk (Half Gallon)', zone: 'fridge', qty: 3, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPackPrice: 11.79, lastPackPieces: 3, unitPrice: 3.93 },
+          'cremebrulee__fridge': { id: 'cremebrulee__fridge', name: 'Creme Brulee (Jars)', zone: 'fridge', qty: 8, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPackPrice: 7.99, lastPackPieces: 8, unitPrice: 1.00 },
+          'greekyogurt__fridge': { id: 'greekyogurt__fridge', name: 'Greek Yogurt', zone: 'fridge', qty: 1, pctLeft: 20, inStock: true, lastBought: '2026-12-05', lastPackPrice: 5.49, lastPackPieces: 1, unitPrice: 5.49 }
         },
         thawing: [
           { id: 'thaw_demo_1', name: 'Chicken Breast (Bags)', qty: 1, fromZone: 'deep_freezer', movedAt: new Date(Date.now() - 86400000).toISOString() }
         ],
         receipts: [
           {
-            id: 'rec_demo_1', store: 'Costco', date: '2026-12-10', total: 19.78,
+            id: 'rec_demo_1', store: 'Costco', date: '2026-12-10', total: 34.77,
             items: [
-              { name: 'Whole Milk (Half Gallon)', qty: 3, price: 11.79, zone: 'fridge' },
-              { name: 'Creme Brulee (Jars)', qty: 8, price: 7.99, zone: 'fridge' }
+              { name: 'Brami Pasta', pieces: 4, qty: 4, price: 14.99, zone: 'downstairs_pantry' },
+              { name: 'Whole Milk (Half Gallon)', pieces: 3, qty: 3, price: 11.79, zone: 'fridge' },
+              { name: 'Creme Brulee (Jars)', pieces: 8, qty: 8, price: 7.99, zone: 'fridge' }
             ]
           }
         ]
