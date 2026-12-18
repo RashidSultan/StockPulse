@@ -126,7 +126,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">Get Next Time (Out or ≤ 25% Left)</h2>
-            <p class="text-sm text-slate-600">Includes items at 0 qty, 0% Out, or ≤ 25% remaining across all zones</p>
+            <p class="text-sm text-slate-600">Shows items to buy—or highlights if you already have backup stock in another zone</p>
           </div>
           <button onclick="copyRestockList()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-sm font-extrabold text-white shrink-0 shadow-xs">
             📋 Copy List
@@ -229,6 +229,39 @@
 
     </section>
   </main>
+
+  <!-- ==================== SPLIT / MOVE ITEM MODAL ==================== -->
+  <div id="moveModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Split / Move Item</h3>
+          <p id="moveModalSubtitle" class="text-sm text-slate-600 font-medium"></p>
+        </div>
+        <button onclick="closeMoveModal()" class="text-slate-400 hover:text-slate-800 text-xl">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">Destination Zone</label>
+          <select id="moveTargetZone" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-semibold text-slate-900"></select>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">Quantity to Move</label>
+          <div class="flex items-center gap-3">
+            <input type="number" id="moveQtyInput" min="1" value="1" class="w-28 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-extrabold text-slate-900 text-center" />
+            <span id="moveMaxHint" class="text-sm text-slate-500 font-medium"></span>
+          </div>
+          <p id="moveThawNote" class="hidden text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2">
+            ❄️➡️🧊 Moving from a freezer to the Fridge will also add this to your Thawing tracker.
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeMoveModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-sm font-bold text-slate-700">Cancel</button>
+        <button onclick="confirmSplitMove()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-sm font-extrabold">Move Now</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== SCAN / PASTE / EDIT RECEIPT MODAL ==================== -->
   <div id="scanModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -448,7 +481,7 @@
         pillIdle: 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100',
         cardBorder: 'border-l-4 border-l-indigo-500',
         banner: 'bg-gradient-to-r from-indigo-50 to-violet-50 text-indigo-950 border-indigo-200',
-        helper: 'Track exact count & % remaining. Move items to Fridge (auto-starts thaw timer) or any other zone.'
+        helper: 'Track exact count & % remaining. Tap "Move / Split" to shift any quantity to another freezer or Fridge.'
       },
       fridge_freezer: {
         label: 'Fridge Freezer',
@@ -457,7 +490,7 @@
         pillIdle: 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100',
         cardBorder: 'border-l-4 border-l-sky-500',
         banner: 'bg-gradient-to-r from-sky-50 to-blue-50 text-sky-950 border-sky-200',
-        helper: 'Everyday freezer items with Qty & % remaining. Move to Fridge to thaw or shift to Deep Freezer anytime.'
+        helper: 'Everyday freezer items with Qty & % remaining. Tap "Move / Split" to move part or all to Fridge or Deep Freezer.'
       },
       fridge: {
         label: 'Fridge',
@@ -466,7 +499,7 @@
         pillIdle: 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100',
         cardBorder: 'border-l-4 border-l-emerald-500',
         banner: 'bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-950 border-emerald-200',
-        helper: 'Track multi-packs (e.g. 3 half-gallons milk, 8 jars creme brulee) & % left (≤25% or 0% Out adds to Get Next Time).'
+        helper: 'Track multi-packs & % left (≤25% or 0% Out adds to Get Next Time). "Also in" badges show backup stock.'
       },
       upstairs_pantry: {
         label: 'Upstairs Pantry',
@@ -475,7 +508,7 @@
         pillIdle: 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100',
         cardBorder: 'border-l-4 border-l-amber-500',
         banner: 'bg-gradient-to-r from-amber-50 to-orange-50 text-amber-950 border-amber-200',
-        helper: 'Daily pantry items. Track pack count & % left (20% or 0% Out automatically adds to your shopping list).'
+        helper: 'Daily pantry items. Track pack count & % left, or pull part of bulk stock from Downstairs Pantry.'
       },
       downstairs_pantry: {
         label: 'Downstairs Pantry',
@@ -484,12 +517,13 @@
         pillIdle: 'bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100',
         cardBorder: 'border-l-4 border-l-purple-500',
         banner: 'bg-gradient-to-r from-purple-50 to-fuchsia-50 text-purple-950 border-purple-200',
-        helper: 'Bulk & backup pantry items. Track Qty & % remaining, or move items upstairs anytime.'
+        helper: 'Bulk & backup pantry items. Tap "Move / Split" to send any number of units upstairs.'
       }
     };
 
     let currentZone = 'deep_freezer';
     let editingReceiptId = null;
+    let movingItemId = null;
     let appData = {
       inventory: {},
       thawing: [],
@@ -506,6 +540,8 @@
       initFirebaseIfConfigured();
       selectZone('deep_freezer');
       renderAll();
+
+      document.getElementById('moveTargetZone').addEventListener('change', updateMoveThawNote);
     });
 
     function loadLocalState() {
@@ -589,7 +625,7 @@
       renderInventory();
     }
 
-    // ==================== HELPERS FOR PERCENTAGE & RESTOCK ====================
+    // ==================== HELPERS FOR PERCENTAGE, SPLIT & RESTOCK ====================
     function getEffectiveState(item) {
       const rawQty = Number(item.qty ?? 1);
       const rawPct = typeof item.pctLeft === 'number' ? item.pctLeft : (item.inStock === false ? 0 : 100);
@@ -597,6 +633,14 @@
         return { qty: 0, pct: 0 };
       }
       return { qty: rawQty, pct: rawPct };
+    }
+
+    function getOtherLocations(item) {
+      const norm = normalizeName(item.name);
+      return Object.values(appData.inventory)
+        .filter(other => other.id !== item.id && normalizeName(other.name) === norm)
+        .map(other => ({ ...other, eff: getEffectiveState(other) }))
+        .filter(other => other.eff.qty > 0);
     }
 
     function isItemNeeded(item) {
@@ -671,7 +715,7 @@
         return `
           <div class="flex items-center justify-between bg-white border border-amber-300 rounded-xl px-4 py-2.5 shadow-2xs">
             <div>
-              <div class="text-base font-extrabold text-slate-900">${escapeHtml(t.name)}</div>
+              <div class="text-base font-extrabold text-slate-900">${t.qty && t.qty > 1 ? `${t.qty}x ` : ''}${escapeHtml(t.name)}</div>
               <div class="text-xs font-semibold text-amber-800">From ${ZONES[t.fromZone]?.label || 'Freezer'} • ${ageLabel}</div>
             </div>
             <div class="flex items-center gap-2">
@@ -685,19 +729,6 @@
           </div>
         `;
       }).join('');
-    }
-
-    function buildMoveSelectHtml(item) {
-      const options = Object.keys(ZONES)
-        .filter(z => z !== item.zone)
-        .map(z => `<option value="${z}">→ ${ZONES[z].label}</option>`)
-        .join('');
-      return `
-        <select onchange="moveItemToZone('${item.id}', this.value); this.value='';" class="bg-sky-100 hover:bg-sky-200 text-sky-950 border border-sky-300 rounded-xl px-2.5 py-2 text-xs sm:text-sm font-bold cursor-pointer">
-          <option value="">Move ▾</option>
-          ${options}
-        </select>
-      `;
     }
 
     function renderInventory() {
@@ -719,13 +750,19 @@
 
       container.innerHTML = items.map(item => {
         const { qty, pct } = getEffectiveState(item);
-        const moveDropdown = buildMoveSelectHtml(item);
+        const others = getOtherLocations(item);
         const isLowPct = pct > 0 && pct <= 25;
         const isOut = pct === 0 || qty <= 0;
 
         let pctStyle = 'bg-emerald-100 text-emerald-900 border-emerald-300';
         if (isLowPct) pctStyle = 'bg-amber-100 text-amber-950 border-amber-400';
         if (isOut) pctStyle = 'bg-rose-100 text-rose-900 border-rose-300';
+
+        const otherBadges = others.map(o =>
+          `<button onclick="selectZone('${o.zone}')" title="Jump to ${ZONES[o.zone].label}" class="px-2 py-0.5 text-[11px] rounded-full bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold border border-indigo-200">
+            + ${o.eff.qty} in ${ZONES[o.zone].short}
+          </button>`
+        ).join(' ');
 
         return `
           <div class="card-light ${zMeta.cardBorder} rounded-2xl p-4 flex flex-wrap md:flex-nowrap items-center justify-between gap-3 ${isOut ? 'opacity-75 bg-slate-50' : ''}">
@@ -734,6 +771,7 @@
                 <span class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(item.name)}</span>
                 ${isLowPct ? `<span class="px-2.5 py-0.5 text-xs rounded-full bg-amber-200 text-amber-950 font-extrabold">Low (${pct}% left)</span>` : ''}
                 ${isOut ? '<span class="px-2.5 py-0.5 text-xs rounded-full bg-rose-200 text-rose-900 font-extrabold">Out / Get Next Time</span>' : ''}
+                ${otherBadges}
               </div>
               <div class="text-xs sm:text-sm text-slate-500 mt-0.5 font-medium">
                 ${item.lastBought ? `Last bought: ${item.lastBought}` : 'Manual entry'}
@@ -742,7 +780,11 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0 flex-wrap">
-              ${qty > 0 ? moveDropdown : ''}
+              ${qty > 0 ? `
+                <button onclick="openMoveModal('${item.id}')" class="bg-sky-100 hover:bg-sky-200 text-sky-950 border border-sky-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-extrabold">
+                  ⇄ Move / Split
+                </button>
+              ` : ''}
 
               <!-- Pack / Unit Qty -->
               <div class="flex items-center bg-slate-100 rounded-xl border border-slate-300 px-1.5 py-0.5">
@@ -768,6 +810,73 @@
           </div>
         `;
       }).join('');
+    }
+
+    // ==================== SPLIT / MOVE MODAL LOGIC ====================
+    function openMoveModal(id) {
+      const item = appData.inventory[id];
+      if (!item) return;
+      const { qty } = getEffectiveState(item);
+      if (qty <= 0) return;
+
+      movingItemId = id;
+      document.getElementById('moveModalSubtitle').textContent = `${item.name} • Currently ${qty} in ${ZONES[item.zone].label}`;
+
+      const select = document.getElementById('moveTargetZone');
+      select.innerHTML = Object.keys(ZONES)
+        .filter(z => z !== item.zone)
+        .map(z => `<option value="${z}">${ZONES[z].label}</option>`)
+        .join('');
+
+      const qtyInput = document.getElementById('moveQtyInput');
+      qtyInput.max = qty;
+      qtyInput.value = 1;
+      document.getElementById('moveMaxHint').textContent = `of ${qty} available`;
+
+      updateMoveThawNote();
+      document.getElementById('moveModal').classList.remove('hidden');
+    }
+
+    function updateMoveThawNote() {
+      const item = appData.inventory[movingItemId];
+      const target = document.getElementById('moveTargetZone').value;
+      const isThaw = item && (item.zone === 'deep_freezer' || item.zone === 'fridge_freezer') && target === 'fridge';
+      document.getElementById('moveThawNote').classList.toggle('hidden', !isThaw);
+    }
+
+    function closeMoveModal() {
+      movingItemId = null;
+      document.getElementById('moveModal').classList.add('hidden');
+    }
+
+    function confirmSplitMove() {
+      const item = appData.inventory[movingItemId];
+      if (!item) return closeMoveModal();
+
+      const targetZone = document.getElementById('moveTargetZone').value;
+      const { qty: currentQty } = getEffectiveState(item);
+      const moveQty = Math.min(currentQty, Math.max(1, parseInt(document.getElementById('moveQtyInput').value, 10) || 1));
+
+      if (moveQty >= currentQty) {
+        delete appData.inventory[movingItemId];
+      } else {
+        item.qty = currentQty - moveQty;
+      }
+
+      upsertInventoryItem(item.name, targetZone, moveQty, item.lastBought, item.lastPrice, true);
+
+      if ((item.zone === 'deep_freezer' || item.zone === 'fridge_freezer') && targetZone === 'fridge') {
+        appData.thawing.unshift({
+          id: 'thaw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: item.name,
+          qty: moveQty,
+          fromZone: item.zone,
+          movedAt: new Date().toISOString()
+        });
+      }
+
+      persistState();
+      closeMoveModal();
     }
 
     // ==================== INVENTORY ACTIONS ====================
@@ -807,34 +916,6 @@
     function deleteInventoryItem(id) {
       if (!appData.inventory[id]) return;
       delete appData.inventory[id];
-      persistState();
-    }
-
-    function moveItemToZone(id, targetZone) {
-      if (!targetZone) return;
-      const item = appData.inventory[id];
-      if (!item) return;
-
-      const { qty } = getEffectiveState(item);
-      if (qty > 1) {
-        item.qty = qty - 1;
-      } else {
-        delete appData.inventory[id];
-      }
-
-      // Add 1 unit to target zone
-      upsertInventoryItem(item.name, targetZone, 1, item.lastBought, item.lastPrice, true);
-
-      // If moved from a freezer into the fridge, also log in Thawing tracker
-      if ((item.zone === 'deep_freezer' || item.zone === 'fridge_freezer') && targetZone === 'fridge') {
-        appData.thawing.unshift({
-          id: 'thaw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          name: item.name,
-          fromZone: item.zone,
-          movedAt: new Date().toISOString()
-        });
-      }
-
       persistState();
     }
 
@@ -886,19 +967,30 @@
       list.innerHTML = needed.map(i => {
         const zMeta = ZONES[i.zone];
         const { qty, pct } = getEffectiveState(i);
+        const others = getOtherLocations(i);
         const statusDesc = (qty === 0 || pct === 0)
           ? '0 qty • Out of stock'
           : `Qty: ${qty} • Only ${pct}% left (${100 - pct}% finished)`;
 
+        const backupHtml = others.length > 0
+          ? `<div class="text-xs text-indigo-700 font-bold mt-1">💡 Backup stock: ${others.map(o => `${o.eff.qty} in ${ZONES[o.zone].label}`).join(', ')}</div>`
+          : '';
+
         return `
-          <div class="flex items-center justify-between bg-gradient-to-r from-rose-50 to-orange-50 border border-rose-200 rounded-2xl px-4 py-3">
+          <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 bg-gradient-to-r from-rose-50 to-orange-50 border border-rose-200 rounded-2xl px-4 py-3">
             <div>
               <div class="text-base font-extrabold text-slate-900">${escapeHtml(i.name)}</div>
               <div class="text-xs sm:text-sm text-rose-800 font-semibold">${zMeta.label} • ${statusDesc}</div>
+              ${backupHtml}
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
+              ${others.length > 0 ? `
+                <button onclick="openMoveModal('${others[0].id}')" class="px-3 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-xs sm:text-sm text-indigo-900 font-extrabold border border-indigo-200">
+                  Pull from ${ZONES[others[0].zone].short}
+                </button>
+              ` : ''}
               <button onclick="updateItemPct('${i.id}', 100)" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-xs sm:text-sm text-emerald-700 font-extrabold border border-emerald-200 shadow-2xs">
-                Restocked (100%)
+                Restocked
               </button>
               <button onclick="deleteInventoryItem('${i.id}')" title="Delete item" class="w-8 h-8 rounded-xl bg-white hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-sm font-extrabold border border-slate-200 flex items-center justify-center">
                 ✕
@@ -1416,7 +1508,7 @@ Return ONLY raw JSON matching this schema:
 Provide a crisp, actionable breakdown with 3 short sections:
 1. 💰 **Spending & Cost Insights:** Store patterns, biggest spend drivers, and any price/frequency observations.
 2. 🍽️ **Use-First Meal Ideas:** 3 practical meal ideas prioritizing what is currently thawing in the fridge or stocked in the freezers/pantry so nothing goes to waste.
-3. 🛒 **Smart Restock & Waste Alerts:** Items running low in percentage or count, or overdue based on purchase frequency.
+3. 🛒 **Smart Restock & Waste Alerts:** Items running low in percentage or count (noting if backup stock exists in another zone), or overdue based on purchase frequency.
 
 Data:
 ${JSON.stringify(summaryPayload)}`;
@@ -1505,18 +1597,17 @@ ${JSON.stringify(summaryPayload)}`;
       if (!confirm('Load sample freezer, pantry, and receipt data to test the app?')) return;
       appData = {
         inventory: {
-          'brownnaan__deep_freezer': { id: 'brownnaan__deep_freezer', name: 'Brown Naan (Bags)', zone: 'deep_freezer', qty: 4, pctLeft: 100, inStock: true, lastBought: '2026-12-05', lastPrice: 6.99 },
+          'brownnaan__deep_freezer': { id: 'brownnaan__deep_freezer', name: 'Brown Naan (Bags)', zone: 'deep_freezer', qty: 3, pctLeft: 100, inStock: true, lastBought: '2026-12-05', lastPrice: 6.99 },
+          'brownnaan__fridge_freezer': { id: 'brownnaan__fridge_freezer', name: 'Brown Naan (Bags)', zone: 'fridge_freezer', qty: 1, pctLeft: 100, inStock: true, lastBought: '2026-12-05', lastPrice: 6.99 },
           'chickenbreast__deep_freezer': { id: 'chickenbreast__deep_freezer', name: 'Chicken Breast (Bags)', zone: 'deep_freezer', qty: 3, pctLeft: 100, inStock: true, lastBought: '2026-12-12', lastPrice: 18.49 },
-          'frozenpeas__fridge_freezer': { id: 'frozenpeas__fridge_freezer', name: 'Frozen Green Peas', zone: 'fridge_freezer', qty: 2, pctLeft: 50, inStock: true, lastBought: '2026-12-12', lastPrice: 2.49 },
           'wholemilk__fridge': { id: 'wholemilk__fridge', name: 'Whole Milk (Half Gallon)', zone: 'fridge', qty: 3, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPrice: 11.79 },
           'cremebrulee__fridge': { id: 'cremebrulee__fridge', name: 'Creme Brulee (Jars)', zone: 'fridge', qty: 8, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPrice: 7.99 },
           'greekyogurt__fridge': { id: 'greekyogurt__fridge', name: 'Greek Yogurt', zone: 'fridge', qty: 1, pctLeft: 20, inStock: true, lastBought: '2026-12-05', lastPrice: 5.49 },
-          'orangejuice__fridge': { id: 'orangejuice__fridge', name: 'Orange Juice', zone: 'fridge', qty: 1, pctLeft: 20, inStock: true, lastBought: '2026-12-05', lastPrice: 4.99 },
-          'oliveoil__upstairs_pantry': { id: 'oliveoil__upstairs_pantry', name: 'Extra Virgin Olive Oil', zone: 'upstairs_pantry', qty: 1, pctLeft: 50, inStock: true, lastBought: '2026-11-18', lastPrice: 14.99 },
-          'basmatirice__downstairs_pantry': { id: 'basmatirice__downstairs_pantry', name: 'Basmati Rice (20lb Bag)', zone: 'downstairs_pantry', qty: 1, pctLeft: 75, inStock: true, lastBought: '2026-11-18', lastPrice: 22.99 }
+          'oliveoil__upstairs_pantry': { id: 'oliveoil__upstairs_pantry', name: 'Extra Virgin Olive Oil', zone: 'upstairs_pantry', qty: 0, pctLeft: 0, inStock: false, lastBought: '2026-11-18', lastPrice: 14.99 },
+          'oliveoil__downstairs_pantry': { id: 'oliveoil__downstairs_pantry', name: 'Extra Virgin Olive Oil', zone: 'downstairs_pantry', qty: 2, pctLeft: 100, inStock: true, lastBought: '2026-11-18', lastPrice: 14.99 }
         },
         thawing: [
-          { id: 'thaw_demo_1', name: 'Chicken Breast (Bags)', fromZone: 'deep_freezer', movedAt: new Date(Date.now() - 86400000).toISOString() }
+          { id: 'thaw_demo_1', name: 'Chicken Breast (Bags)', qty: 1, fromZone: 'deep_freezer', movedAt: new Date(Date.now() - 86400000).toISOString() }
         ],
         receipts: [
           {
