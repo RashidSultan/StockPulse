@@ -52,17 +52,20 @@
 
   <!-- Main Navigation Tabs -->
   <nav class="max-w-5xl mx-auto px-4 pt-4">
-    <div class="grid grid-cols-4 gap-2 bg-white/90 backdrop-blur p-1.5 rounded-2xl border border-slate-200 shadow-sm">
-      <button onclick="switchMainTab('inventory')" id="tab-inventory" class="main-tab py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs">
+    <div class="grid grid-cols-5 gap-1.5 bg-white/90 backdrop-blur p-1.5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto no-scrollbar">
+      <button onclick="switchMainTab('inventory')" id="tab-inventory" class="main-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs">
         🧊 Inventory
       </button>
-      <button onclick="switchMainTab('restock')" id="tab-restock" class="main-tab py-2.5 px-3 rounded-xl text-sm sm:text-base font-bold text-slate-600 hover:text-slate-900">
-        🛒 Out / Low <span id="restockBadge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-rose-500 text-white font-extrabold hidden">0</span>
+      <button onclick="switchMainTab('perishables')" id="tab-perishables" class="main-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900">
+        🥬 Perishables <span id="perishableAlertBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-amber-500 text-white font-extrabold hidden">0</span>
       </button>
-      <button onclick="switchMainTab('receipts')" id="tab-receipts" class="main-tab py-2.5 px-3 rounded-xl text-sm sm:text-base font-bold text-slate-600 hover:text-slate-900">
+      <button onclick="switchMainTab('restock')" id="tab-restock" class="main-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900">
+        🛒 Out / Low <span id="restockBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-extrabold hidden">0</span>
+      </button>
+      <button onclick="switchMainTab('receipts')" id="tab-receipts" class="main-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900">
         🧾 Receipts
       </button>
-      <button onclick="switchMainTab('analytics')" id="tab-analytics" class="main-tab py-2.5 px-3 rounded-xl text-sm sm:text-base font-bold text-slate-600 hover:text-slate-900">
+      <button onclick="switchMainTab('analytics')" id="tab-analytics" class="main-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900">
         📊 Stats & AI
       </button>
     </div>
@@ -118,6 +121,23 @@
 
       <!-- Zone Items List -->
       <div id="inventoryList" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== PERISHABLES TAB ==================== -->
+    <section id="view-perishables" class="hidden space-y-4">
+      <div class="card-light rounded-2xl p-5 border-t-4 border-t-emerald-500">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Perishables Freshness Tracker</h2>
+            <p class="text-sm text-slate-600">Shows item age, store & date bought, and turns <span class="text-emerald-700 font-bold">Green</span> → <span class="text-amber-700 font-bold">Yellow</span> → <span class="text-rose-700 font-bold">Red</span> based on AI shelf-life estimates.</p>
+          </div>
+          <button onclick="runAiFreshnessCheck()" id="btnAiFreshness" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-sm font-extrabold text-white shrink-0 shadow-xs">
+            ✨ AI Update Expiry
+          </button>
+        </div>
+        <div id="perishablesStatusNote" class="hidden mb-3 text-xs font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2"></div>
+        <div id="perishablesList" class="space-y-2.5"></div>
+      </div>
     </section>
 
     <!-- ==================== RESTOCK / OUT & LOW TAB ==================== -->
@@ -329,7 +349,7 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs sm:text-sm font-bold text-slate-700">Name • Zone • <b>Pcs</b> (e.g. 4 boxes) • <b>Price $</b> (1 pack price) • ✕</span>
+            <span class="text-xs sm:text-sm font-bold text-slate-700">Name • Zone • <b>Pcs</b> (e.g. 3 or 4 pack) • <b>Pack $</b> (total for pack) • ✕</span>
             <div class="flex items-center gap-3">
               <button onclick="recalcTotalFromRows()" class="text-xs sm:text-sm text-sky-700 hover:underline font-bold">Sum Prices</button>
               <button onclick="addReviewRow()" class="text-xs sm:text-sm text-emerald-700 hover:underline font-bold">+ Add Row</button>
@@ -362,7 +382,7 @@
       <div class="space-y-3">
         <div>
           <label class="block text-sm font-bold text-slate-700 mb-1">Item Name</label>
-          <input type="text" id="manItemName" list="existingItemsList" placeholder="e.g. Brami Pasta, Whole Milk (Half Gallon)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base text-slate-900" />
+          <input type="text" id="manItemName" list="existingItemsList" placeholder="e.g. Whole Milk (Half Gallon), Brami Pasta" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base text-slate-900" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -376,9 +396,24 @@
             </select>
           </div>
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">Pieces / Boxes</label>
-            <input type="number" id="manItemQty" value="1" min="1" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-base text-slate-900" />
+            <label class="block text-sm font-bold text-slate-700 mb-1">Pieces / Pack Count</label>
+            <input type="number" id="manItemQty" value="1" min="1" oninput="updateManualUnitPreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-base text-slate-900" />
           </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">Store <span class="text-slate-400 font-normal">(optional)</span></label>
+            <input type="text" id="manItemStore" list="existingStoresList" placeholder="e.g. Costco" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">Date Bought <span class="text-slate-400 font-normal">(optional)</span></label>
+            <input type="date" id="manItemDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">Total Pack Price $ <span class="text-slate-400 font-normal">(optional — leave blank if unknown)</span></label>
+          <input type="number" step="0.01" id="manItemPrice" oninput="updateManualUnitPreview()" placeholder="e.g. 11.79 for all 3 or 4 pieces" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base text-slate-900" />
+          <p id="manUnitPreview" class="text-xs font-bold text-emerald-700 mt-1 hidden"></p>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
@@ -602,16 +637,17 @@
 
     // ==================== NAVIGATION ====================
     function switchMainTab(tab) {
-      ['inventory', 'restock', 'receipts', 'analytics'].forEach(t => {
+      ['inventory', 'perishables', 'restock', 'receipts', 'analytics'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-${t}`);
         if (t === tab) {
-          btn.className = 'main-tab py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs';
+          btn.className = 'main-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs';
         } else {
-          btn.className = 'main-tab py-2.5 px-3 rounded-xl text-sm sm:text-base font-bold text-slate-600 hover:text-slate-900';
+          btn.className = 'main-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900';
         }
       });
       if (tab === 'analytics') renderAnalytics();
+      if (tab === 'perishables') renderPerishables();
     }
 
     function selectZone(zone) {
@@ -625,7 +661,23 @@
       renderInventory();
     }
 
-    // ==================== HELPERS FOR PERCENTAGE, SPLIT & RESTOCK ====================
+    // ==================== HELPERS FOR BATCHES, PERCENTAGE, SPLIT & RESTOCK ====================
+    function getItemBatches(item) {
+      if (Array.isArray(item.batches) && item.batches.length > 0) {
+        return item.batches.filter(b => (Number(b.qty) || 0) > 0);
+      }
+      const rawQty = Number(item.qty ?? 0);
+      if (rawQty <= 0) return [];
+      return [{
+        store: item.lastStore || '',
+        date: item.lastBought || '',
+        qty: rawQty,
+        packPrice: Number(item.lastPackPrice) || 0,
+        packPieces: Number(item.lastPackPieces) || rawQty || 1,
+        unitPrice: Number(item.unitPrice) || 0
+      }];
+    }
+
     function getEffectiveState(item) {
       const rawQty = Number(item.qty ?? 1);
       const rawPct = typeof item.pctLeft === 'number' ? item.pctLeft : (item.inStock === false ? 0 : 100);
@@ -648,12 +700,76 @@
       return qty <= 0 || pct <= 25;
     }
 
+    function daysSince(dateStr) {
+      if (!dateStr) return null;
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return null;
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return Math.max(0, Math.floor((now - d) / (1000 * 60 * 60 * 24)));
+    }
+
+    function isPerishableItem(item) {
+      if (item.zone === 'fridge') return true;
+      const n = (item.name || '').toLowerCase();
+      return /milk|cream|yogurt|cheese|egg|berry|berries|fruit|lemon|lime|apple|banana|avocado|salad|spinach|lettuce|meat|chicken|beef|lamb|fish|bread|brioche|naan|creme brulee/.test(n);
+    }
+
+    function estimateFreshness(item, oldestDate) {
+      const ageDays = daysSince(oldestDate);
+      const shelfLife = Number(item.aiShelfLifeDays) || null;
+      if (ageDays === null) {
+        return { status: 'unknown', label: 'No date', colorClass: 'border-l-4 border-l-slate-300 bg-slate-50', badgeClass: 'bg-slate-200 text-slate-700', daysLeft: null, ageDays: null };
+      }
+      // Fallback shelf-life estimate until AI updates it
+      let effectiveShelf = shelfLife;
+      if (!effectiveShelf) {
+        const n = (item.name || '').toLowerCase();
+        if (/berry|berries|spinach|lettuce|fish|salad/.test(n)) effectiveShelf = 5;
+        else if (/milk|half & half|cream|chicken|beef|meat|creme brulee/.test(n)) effectiveShelf = 10;
+        else if (/bread|brioche|naan/.test(n)) effectiveShelf = 7;
+        else if (/yogurt|egg|cheese/.test(n)) effectiveShelf = 21;
+        else if (item.zone === 'fridge') effectiveShelf = 12;
+        else effectiveShelf = 30;
+      }
+      const daysLeft = effectiveShelf - ageDays;
+      if (daysLeft <= 1) {
+        return {
+          status: 'red',
+          label: daysLeft < 0 ? `Expired ~${Math.abs(daysLeft)}d ago` : (daysLeft === 0 ? 'Expires today' : '1 day left'),
+          colorClass: 'border-l-4 border-l-rose-500 bg-rose-50/70',
+          badgeClass: 'bg-rose-500 text-white',
+          daysLeft,
+          ageDays
+        };
+      }
+      if (daysLeft <= 3 || ageDays / effectiveShelf >= 0.65) {
+        return {
+          status: 'yellow',
+          label: `Use soon (~${daysLeft}d left)`,
+          colorClass: 'border-l-4 border-l-amber-500 bg-amber-50/70',
+          badgeClass: 'bg-amber-500 text-white',
+          daysLeft,
+          ageDays
+        };
+      }
+      return {
+        status: 'green',
+        label: `Fresh (~${daysLeft}d left)`,
+        colorClass: 'border-l-4 border-l-emerald-500 bg-emerald-50/50',
+        badgeClass: 'bg-emerald-600 text-white',
+        daysLeft,
+        ageDays
+      };
+    }
+
     // ==================== RENDER ALL ====================
     function renderAll() {
       refreshSuggestionsLists();
       updateZoneCounts();
       renderThawing();
       renderInventory();
+      renderPerishables();
       renderRestock();
       renderReceipts();
       if (!document.getElementById('view-analytics').classList.contains('hidden')) {
@@ -699,6 +815,19 @@
       const badge = document.getElementById('restockBadge');
       badge.textContent = outCount;
       badge.classList.toggle('hidden', outCount === 0);
+
+      // Update perishable warning badge (yellow or red items)
+      const alertCount = items.filter(i => {
+        const { qty } = getEffectiveState(i);
+        if (qty <= 0 || !isPerishableItem(i)) return false;
+        const batches = getItemBatches(i);
+        const oldest = batches.map(b => b.date).filter(Boolean).sort()[0] || i.lastBought || '';
+        const est = estimateFreshness(i, oldest);
+        return est.status === 'red' || est.status === 'yellow';
+      }).length;
+      const pBadge = document.getElementById('perishableAlertBadge');
+      pBadge.textContent = alertCount;
+      pBadge.classList.toggle('hidden', alertCount === 0);
     }
 
     function renderThawing() {
@@ -764,10 +893,23 @@
           </button>`
         ).join(' ');
 
-        const unitPrice = Number(item.unitPrice || 0);
-        const priceMeta = item.lastPackPrice
-          ? `Pack $${Number(item.lastPackPrice).toFixed(2)}${unitPrice > 0 && item.lastPackPieces > 1 ? ` (~$${unitPrice.toFixed(2)}/pc)` : ''}`
-          : '';
+        const batches = getItemBatches(item);
+        const batchHtml = batches.length > 0
+          ? batches.map(b => {
+              const parts = [];
+              if (b.store) parts.push(`<span class="font-bold text-slate-700">${escapeHtml(b.store)}</span>`);
+              if (b.date) parts.push(`${b.date}`);
+              const age = daysSince(b.date);
+              if (age !== null) parts.push(`${age}d ago`);
+              if (b.packPrice > 0) {
+                const unitStr = b.unitPrice > 0 && b.packPieces > 1 ? ` ($${Number(b.unitPrice).toFixed(2)}/ea)` : '';
+                parts.push(`<span class="text-emerald-700 font-bold">$${Number(b.packPrice).toFixed(2)}${unitStr}</span>`);
+              } else {
+                parts.push(`<span class="text-slate-400">No price</span>`);
+              }
+              return `<div class="text-xs text-slate-500 font-medium">${b.qty} pc • ${parts.join(' • ')}</div>`;
+            }).join('')
+          : `<div class="text-xs text-slate-500 font-medium">${item.lastBought ? `Last bought: ${item.lastBought}` : 'Manual entry'}</div>`;
 
         return `
           <div class="card-light ${zMeta.cardBorder} rounded-2xl p-4 flex flex-wrap md:flex-nowrap items-center justify-between gap-3 ${isOut ? 'opacity-75 bg-slate-50' : ''}">
@@ -778,10 +920,7 @@
                 ${isOut ? '<span class="px-2.5 py-0.5 text-xs rounded-full bg-rose-200 text-rose-900 font-extrabold">Out / Get Next Time</span>' : ''}
                 ${otherBadges}
               </div>
-              <div class="text-xs sm:text-sm text-slate-500 mt-0.5 font-medium">
-                ${item.lastBought ? `Last bought: ${item.lastBought}` : 'Manual entry'}
-                ${priceMeta ? ` • <span class="text-emerald-700 font-bold">${priceMeta}</span>` : ''}
-              </div>
+              <div class="mt-1 space-y-0.5">${batchHtml}</div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0 flex-wrap">
@@ -815,6 +954,109 @@
           </div>
         `;
       }).join('');
+    }
+
+    // ==================== PERISHABLES RENDER & AI CHECK ====================
+    function renderPerishables() {
+      const container = document.getElementById('perishablesList');
+      const items = Object.values(appData.inventory)
+        .filter(i => getEffectiveState(i).qty > 0 && isPerishableItem(i));
+
+      if (!items.length) {
+        container.innerHTML = `<div class="text-base text-slate-500 py-8 text-center">No perishable items currently in stock.</div>`;
+        return;
+      }
+
+      const enriched = items.map(item => {
+        const batches = getItemBatches(item);
+        const oldestBatch = [...batches].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))[0] || {};
+        const est = estimateFreshness(item, oldestBatch.date || item.lastBought || '');
+        return { item, batches, oldestBatch, est };
+      }).sort((a, b) => {
+        const order = { red: 0, yellow: 1, green: 2, unknown: 3 };
+        if (order[a.est.status] !== order[b.est.status]) return order[a.est.status] - order[b.est.status];
+        return (a.est.daysLeft ?? 999) - (b.est.daysLeft ?? 999);
+      });
+
+      container.innerHTML = enriched.map(({ item, batches, oldestBatch, est }) => {
+        const ageText = est.ageDays !== null ? `${est.ageDays} day${est.ageDays === 1 ? '' : 's'} old` : 'Age unknown';
+        const storeDate = [oldestBatch.store || item.lastStore, oldestBatch.date || item.lastBought].filter(Boolean).join(' • ');
+        const noteHtml = item.aiFreshnessNote ? `<div class="text-xs text-slate-600 mt-1">AI: ${escapeHtml(item.aiFreshnessNote)}</div>` : '';
+        return `
+          <div class="rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 ${est.colorClass}">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-base font-extrabold text-slate-900">${escapeHtml(item.name)}</span>
+                <span class="px-2.5 py-0.5 text-xs rounded-full font-extrabold ${est.badgeClass}">${est.label}</span>
+              </div>
+              <div class="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">
+                ${ZONES[item.zone]?.label || ''} • ${getEffectiveState(item).qty} pc • <b>${ageText}</b>${storeDate ? ` • ${escapeHtml(storeDate)}` : ''}
+              </div>
+              ${noteHtml}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="adjustItemQty('${item.id}', -1)" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-xs sm:text-sm font-extrabold text-slate-800 border border-slate-300">-1 Used</button>
+              <button onclick="updateItemPct('${item.id}', 0)" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-xs sm:text-sm font-extrabold text-rose-700 border border-rose-200">Mark Out</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function runAiFreshnessCheck() {
+      const apiKey = getGeminiKey();
+      if (!apiKey) {
+        alert('Please add your Gemini API key in APP_CONFIG or ⚙️ Settings first.');
+        return openSettingsModal();
+      }
+      const btn = document.getElementById('btnAiFreshness');
+      const noteEl = document.getElementById('perishablesStatusNote');
+      const perishables = Object.values(appData.inventory)
+        .filter(i => getEffectiveState(i).qty > 0 && isPerishableItem(i))
+        .map(i => ({ id: i.id, name: i.name, zone: i.zone, oldestDate: (getItemBatches(i)[0]?.date || i.lastBought || '') }));
+
+      if (!perishables.length) return;
+      btn.disabled = true;
+      btn.textContent = 'Updating...';
+      noteEl.classList.remove('hidden');
+      noteEl.textContent = 'Asking AI to estimate shelf-life days from purchase date for each perishable...';
+
+      try {
+        const prompt = `Estimate realistic unopened/refrigerated shelf life in days from purchase date for each grocery item below.
+Return ONLY raw JSON array:
+[{"id":"...","shelfLifeDays":10,"note":"short tip"}]
+
+Items:
+${JSON.stringify(perishables)}`;
+
+        const model = getModelName();
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
+        let updated = 0;
+        (Array.isArray(parsed) ? parsed : []).forEach(entry => {
+          if (entry.id && appData.inventory[entry.id] && Number(entry.shelfLifeDays) > 0) {
+            appData.inventory[entry.id].aiShelfLifeDays = Number(entry.shelfLifeDays);
+            appData.inventory[entry.id].aiFreshnessNote = String(entry.note || '');
+            updated++;
+          }
+        });
+        noteEl.textContent = `Updated freshness estimates for ${updated} perishable item(s).`;
+        persistState();
+      } catch (err) {
+        noteEl.textContent = 'AI freshness update failed: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ AI Update Expiry';
+      }
     }
 
     // ==================== SPLIT / MOVE MODAL LOGIC ====================
@@ -862,19 +1104,43 @@
       const { qty: currentQty } = getEffectiveState(item);
       const moveQty = Math.min(currentQty, Math.max(1, parseInt(document.getElementById('moveQtyInput').value, 10) || 1));
 
-      const priceMeta = {
-        lastPackPrice: item.lastPackPrice || 0,
-        lastPackPieces: item.lastPackPieces || 1,
-        unitPrice: item.unitPrice || 0
-      };
+      // Take from oldest batches (FIFO)
+      const batches = getItemBatches(item);
+      let remainingToMove = moveQty;
+      const keptBatches = [];
+      const movedBatches = [];
 
-      if (moveQty >= currentQty) {
-        delete appData.inventory[movingItemId];
-      } else {
-        item.qty = currentQty - moveQty;
+      for (const b of batches) {
+        if (remainingToMove <= 0) {
+          keptBatches.push(b);
+        } else if (b.qty <= remainingToMove) {
+          movedBatches.push({ ...b });
+          remainingToMove -= b.qty;
+        } else {
+          movedBatches.push({ ...b, qty: remainingToMove });
+          keptBatches.push({ ...b, qty: b.qty - remainingToMove });
+          remainingToMove = 0;
+        }
       }
 
-      upsertInventoryItem(item.name, targetZone, moveQty, item.lastBought, priceMeta, true);
+      if (keptBatches.length === 0) {
+        delete appData.inventory[movingItemId];
+      } else {
+        item.batches = keptBatches;
+        item.qty = keptBatches.reduce((sum, b) => sum + b.qty, 0);
+      }
+
+      movedBatches.forEach(mb => {
+        upsertInventoryItem(
+          item.name,
+          targetZone,
+          mb.qty,
+          mb.date,
+          { lastPackPrice: mb.packPrice, lastPackPieces: mb.packPieces, unitPrice: mb.unitPrice },
+          true,
+          mb.store
+        );
+      });
 
       if ((item.zone === 'deep_freezer' || item.zone === 'fridge_freezer') && targetZone === 'fridge') {
         appData.thawing.unshift({
@@ -894,11 +1160,41 @@
     function adjustItemQty(id, delta) {
       const item = appData.inventory[id];
       if (!item) return;
-      const { qty } = getEffectiveState(item);
-      const nextQty = Math.max(0, qty + delta);
-      item.qty = nextQty;
+      const batches = getItemBatches(item);
 
-      if (nextQty === 0) {
+      if (delta < 0) {
+        let toRemove = Math.abs(delta);
+        // Remove from oldest batch first so multiple entries stay visible until finished
+        while (toRemove > 0 && batches.length > 0) {
+          if (batches[0].qty <= toRemove) {
+            toRemove -= batches[0].qty;
+            batches.shift();
+          } else {
+            batches[0].qty -= toRemove;
+            toRemove = 0;
+          }
+        }
+        item.batches = batches;
+        item.qty = batches.reduce((s, b) => s + (Number(b.qty) || 0), 0);
+      } else {
+        const nextQty = (Number(item.qty) || 0) + delta;
+        if (batches.length > 0) {
+          batches[batches.length - 1].qty += delta;
+        } else {
+          batches.push({
+            store: item.lastStore || '',
+            date: item.lastBought || new Date().toISOString().slice(0, 10),
+            qty: delta,
+            packPrice: Number(item.lastPackPrice) || 0,
+            packPieces: Number(item.lastPackPieces) || 1,
+            unitPrice: Number(item.unitPrice) || 0
+          });
+        }
+        item.batches = batches;
+        item.qty = nextQty;
+      }
+
+      if (item.qty === 0) {
         item.pctLeft = 0;
         item.inStock = false;
       } else if (delta > 0 && (item.pctLeft === 0 || item.inStock === false)) {
@@ -914,11 +1210,20 @@
       item.pctLeft = pct;
       if (pct === 0) {
         item.qty = 0;
+        item.batches = [];
         item.inStock = false;
       } else {
         item.inStock = true;
         if ((Number(item.qty) || 0) <= 0) {
           item.qty = 1;
+          item.batches = [{
+            store: item.lastStore || '',
+            date: item.lastBought || new Date().toISOString().slice(0, 10),
+            qty: 1,
+            packPrice: Number(item.lastPackPrice) || 0,
+            packPieces: Number(item.lastPackPieces) || 1,
+            unitPrice: Number(item.unitPrice) || 0
+          }];
         }
       }
       persistState();
@@ -941,7 +1246,8 @@
     }
 
     // Price metadata is kept separately from pieces so moving/splitting never multiplies spend.
-    function upsertInventoryItem(name, zone, pieces, dateStr, priceMeta, addPieces = true) {
+    // Multiple purchases append to item.batches so both store/date entries stay visible until finished.
+    function upsertInventoryItem(name, zone, pieces, dateStr, priceMeta, addPieces = true, storeName = '') {
       const cleanName = name.trim();
       const norm = normalizeName(cleanName);
       if (!norm) return;
@@ -950,25 +1256,44 @@
       const existing = appData.inventory[targetId];
       const canonicalName = existing ? existing.name : cleanName;
       const incomingPieces = Math.max(1, Number(pieces) || 1);
-      const prevPieces = existing ? getEffectiveState(existing).qty : 0;
 
-      const nextPieces = existing
-        ? (addPieces ? prevPieces + incomingPieces : Math.max(prevPieces, incomingPieces))
-        : incomingPieces;
-
-      const packPrice = typeof priceMeta === 'object' ? (priceMeta.lastPackPrice || 0) : (Number(priceMeta) || 0);
-      const packPieces = typeof priceMeta === 'object' ? (priceMeta.lastPackPieces || incomingPieces) : incomingPieces;
+      const packPrice = typeof priceMeta === 'object' ? (Number(priceMeta.lastPackPrice) || 0) : (Number(priceMeta) || 0);
+      const packPieces = typeof priceMeta === 'object' ? (Number(priceMeta.lastPackPieces) || incomingPieces) : incomingPieces;
       const unitPrice = typeof priceMeta === 'object' && priceMeta.unitPrice
-        ? priceMeta.unitPrice
+        ? Number(priceMeta.unitPrice)
         : (packPrice > 0 ? packPrice / Math.max(1, packPieces) : 0);
 
+      let batches = existing ? getItemBatches(existing) : [];
+      const newBatch = {
+        store: storeName || existing?.lastStore || '',
+        date: dateStr || '',
+        qty: incomingPieces,
+        packPrice,
+        packPieces,
+        unitPrice
+      };
+
+      if (!existing) {
+        batches = [newBatch];
+      } else if (addPieces) {
+        batches.push(newBatch);
+      } else {
+        // Edit mode: preserve existing batches, update metadata if empty
+        if (batches.length === 0) batches = [newBatch];
+      }
+
+      const nextPieces = batches.reduce((s, b) => s + (Number(b.qty) || 0), 0);
+
       appData.inventory[targetId] = {
+        ...(existing || {}),
         id: targetId,
         name: canonicalName,
         zone,
         qty: nextPieces,
+        batches,
         pctLeft: 100,
         inStock: true,
+        lastStore: storeName || existing?.lastStore || '',
         lastBought: dateStr || existing?.lastBought || '',
         lastPackPrice: packPrice || existing?.lastPackPrice || 0,
         lastPackPieces: packPieces || existing?.lastPackPieces || 1,
@@ -1058,9 +1383,10 @@
           <div class="flex flex-wrap gap-1.5 pt-1">
             ${(r.items || []).map(it => {
               const pcs = it.pieces || it.qty || 1;
+              const unitStr = pcs > 1 && it.price > 0 ? ` ($${(it.price / pcs).toFixed(2)}/ea)` : '';
               return `
                 <span class="px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
-                  ${pcs > 1 ? `${pcs} pcs ` : ''}${escapeHtml(it.name)} <span class="text-emerald-700 font-bold">$${Number(it.price || 0).toFixed(2)}</span> <span class="text-slate-400">(${ZONES[it.zone]?.short || ''})</span>
+                  ${pcs > 1 ? `${pcs} pcs ` : ''}${escapeHtml(it.name)} <span class="text-emerald-700 font-bold">$${Number(it.price || 0).toFixed(2)}${unitStr}</span> <span class="text-slate-400">(${ZONES[it.zone]?.short || ''})</span>
                 </span>
               `;
             }).join('')}
@@ -1313,23 +1639,43 @@ Return ONLY raw JSON matching this schema:
       document.getElementById('recTotal').value = parsed.total ? Number(parsed.total).toFixed(2) : sum.toFixed(2);
     }
 
+    function updateRowUnitPrice(el) {
+      const row = el.closest('.review-row');
+      if (!row) return;
+      const pcs = Math.max(1, parseInt(row.querySelector('.rev-pcs').value, 10) || 1);
+      const price = parseFloat(row.querySelector('.rev-price').value) || 0;
+      const preview = row.querySelector('.rev-unit-preview');
+      if (price > 0 && pcs > 1) {
+        preview.textContent = `$${(price / pcs).toFixed(2)}/ea for ${pcs} pcs`;
+        preview.classList.remove('hidden');
+      } else {
+        preview.textContent = '';
+        preview.classList.add('hidden');
+      }
+    }
+
     function addReviewRow(item = { name: '', pieces: 1, price: '', zone: 'fridge' }) {
       const container = document.getElementById('reviewItemsContainer');
       const row = document.createElement('div');
-      row.className = 'review-row grid grid-cols-12 gap-1.5 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200';
+      row.className = 'review-row bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1';
       const pcs = item.pieces || item.qty || 1;
+      const priceVal = item.price !== '' && item.price !== undefined ? Number(item.price).toFixed(2) : '';
+      const showUnit = pcs > 1 && parseFloat(priceVal) > 0;
       row.innerHTML = `
-        <input type="text" list="existingItemsList" class="rev-name col-span-4 bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-sm text-slate-900" placeholder="Item name" value="${escapeHtml(item.name || '')}" />
-        <select class="rev-zone col-span-3 bg-white border border-slate-300 rounded-lg px-1.5 py-2 text-xs sm:text-sm text-slate-900">
-          <option value="deep_freezer" ${item.zone === 'deep_freezer' ? 'selected' : ''}>Deep Frz</option>
-          <option value="fridge_freezer" ${item.zone === 'fridge_freezer' ? 'selected' : ''}>Fridge Frz</option>
-          <option value="fridge" ${item.zone === 'fridge' ? 'selected' : ''}>Fridge</option>
-          <option value="upstairs_pantry" ${item.zone === 'upstairs_pantry' ? 'selected' : ''}>Upstairs</option>
-          <option value="downstairs_pantry" ${item.zone === 'downstairs_pantry' ? 'selected' : ''}>Downstairs</option>
-        </select>
-        <input type="number" title="Pieces / Boxes in pack" class="rev-pcs col-span-2 bg-white border border-slate-300 rounded-lg px-1 py-2 text-sm font-bold text-slate-900 text-center" value="${pcs}" min="1" placeholder="Pcs" />
-        <input type="number" step="0.01" title="Receipt line price (1 pack)" class="rev-price col-span-2 bg-white border border-slate-300 rounded-lg px-2 py-2 text-sm text-slate-900" placeholder="$" value="${item.price !== '' && item.price !== undefined ? Number(item.price).toFixed(2) : ''}" />
-        <button type="button" onclick="removeReviewRow(this)" title="Delete line" class="col-span-1 h-8 rounded-lg bg-white hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-sm font-bold border border-slate-200 flex items-center justify-center">✕</button>
+        <div class="grid grid-cols-12 gap-1.5 items-center">
+          <input type="text" list="existingItemsList" class="rev-name col-span-4 bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-sm text-slate-900" placeholder="Item name" value="${escapeHtml(item.name || '')}" />
+          <select class="rev-zone col-span-3 bg-white border border-slate-300 rounded-lg px-1.5 py-2 text-xs sm:text-sm text-slate-900">
+            <option value="deep_freezer" ${item.zone === 'deep_freezer' ? 'selected' : ''}>Deep Frz</option>
+            <option value="fridge_freezer" ${item.zone === 'fridge_freezer' ? 'selected' : ''}>Fridge Frz</option>
+            <option value="fridge" ${item.zone === 'fridge' ? 'selected' : ''}>Fridge</option>
+            <option value="upstairs_pantry" ${item.zone === 'upstairs_pantry' ? 'selected' : ''}>Upstairs</option>
+            <option value="downstairs_pantry" ${item.zone === 'downstairs_pantry' ? 'selected' : ''}>Downstairs</option>
+          </select>
+          <input type="number" title="Pieces / Boxes in pack" oninput="updateRowUnitPrice(this)" class="rev-pcs col-span-2 bg-white border border-slate-300 rounded-lg px-1 py-2 text-sm font-bold text-slate-900 text-center" value="${pcs}" min="1" placeholder="Pcs" />
+          <input type="number" step="0.01" title="Receipt line price (1 pack)" oninput="updateRowUnitPrice(this)" class="rev-price col-span-2 bg-white border border-slate-300 rounded-lg px-2 py-2 text-sm text-slate-900" placeholder="$" value="${priceVal}" />
+          <button type="button" onclick="removeReviewRow(this)" title="Delete line" class="col-span-1 h-8 rounded-lg bg-white hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-sm font-bold border border-slate-200 flex items-center justify-center">✕</button>
+        </div>
+        <div class="rev-unit-preview text-[11px] font-bold text-emerald-700 text-right pr-8 ${showUnit ? '' : 'hidden'}">${showUnit ? `$${(parseFloat(priceVal) / pcs).toFixed(2)}/ea for ${pcs} pcs` : ''}</div>
       `;
       container.appendChild(row);
     }
@@ -1382,7 +1728,8 @@ Return ONLY raw JSON matching this schema:
           it.pieces,
           date,
           { lastPackPrice: it.price, lastPackPieces: it.pieces, unitPrice: it.price / it.pieces },
-          false
+          false,
+          store
         ));
       } else {
         appData.receipts.push({
@@ -1398,7 +1745,8 @@ Return ONLY raw JSON matching this schema:
           it.pieces,
           date,
           { lastPackPrice: it.price, lastPackPieces: it.pieces, unitPrice: it.price / it.pieces },
-          true
+          true,
+          store
         ));
       }
 
@@ -1584,11 +1932,27 @@ ${JSON.stringify(summaryPayload)}`;
     }
 
     // ==================== MANUAL ADD & SETTINGS MODALS ====================
+    function updateManualUnitPreview() {
+      const qty = Math.max(1, parseInt(document.getElementById('manItemQty').value, 10) || 1);
+      const price = parseFloat(document.getElementById('manItemPrice').value) || 0;
+      const el = document.getElementById('manUnitPreview');
+      if (price > 0 && qty > 1) {
+        el.textContent = `= $${(price / qty).toFixed(2)} per unit (${qty} pieces for $${price.toFixed(2)})`;
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
     function openManualAddModal() {
       refreshSuggestionsLists();
       document.getElementById('manItemName').value = '';
       document.getElementById('manItemZone').value = currentZone;
       document.getElementById('manItemQty').value = 1;
+      document.getElementById('manItemStore').value = '';
+      document.getElementById('manItemDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('manItemPrice').value = '';
+      document.getElementById('manUnitPreview').classList.add('hidden');
       document.getElementById('manualAddModal').classList.remove('hidden');
     }
 
@@ -1599,9 +1963,21 @@ ${JSON.stringify(summaryPayload)}`;
     function saveManualItem() {
       const name = document.getElementById('manItemName').value.trim();
       const zone = document.getElementById('manItemZone').value;
-      const qty = parseInt(document.getElementById('manItemQty').value, 10) || 1;
+      const qty = Math.max(1, parseInt(document.getElementById('manItemQty').value, 10) || 1);
+      const store = document.getElementById('manItemStore').value.trim();
+      const date = document.getElementById('manItemDate').value || '';
+      const rawPrice = document.getElementById('manItemPrice').value.trim();
+      const price = rawPrice === '' ? 0 : (parseFloat(rawPrice) || 0);
       if (!name) return alert('Enter an item name.');
-      upsertInventoryItem(name, zone, qty, new Date().toISOString().slice(0, 10), { lastPackPrice: 0, lastPackPieces: qty, unitPrice: 0 }, true);
+      upsertInventoryItem(
+        name,
+        zone,
+        qty,
+        date,
+        { lastPackPrice: price, lastPackPieces: qty, unitPrice: price > 0 ? price / qty : 0 },
+        true,
+        store
+      );
       persistState();
       closeManualAddModal();
     }
@@ -1647,12 +2023,12 @@ ${JSON.stringify(summaryPayload)}`;
       if (!confirm('Load sample freezer, pantry, and receipt data to test the app?')) return;
       appData = {
         inventory: {
-          'bramipasta__downstairs_pantry': { id: 'bramipasta__downstairs_pantry', name: 'Brami Pasta', zone: 'downstairs_pantry', qty: 2, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPackPrice: 14.99, lastPackPieces: 4, unitPrice: 3.75 },
-          'bramipasta__upstairs_pantry': { id: 'bramipasta__upstairs_pantry', name: 'Brami Pasta', zone: 'upstairs_pantry', qty: 2, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPackPrice: 14.99, lastPackPieces: 4, unitPrice: 3.75 },
-          'brownnaan__deep_freezer': { id: 'brownnaan__deep_freezer', name: 'Brown Naan (Bags)', zone: 'deep_freezer', qty: 3, pctLeft: 100, inStock: true, lastBought: '2026-12-05', lastPackPrice: 6.99, lastPackPieces: 4, unitPrice: 1.75 },
-          'wholemilk__fridge': { id: 'wholemilk__fridge', name: 'Whole Milk (Half Gallon)', zone: 'fridge', qty: 3, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPackPrice: 11.79, lastPackPieces: 3, unitPrice: 3.93 },
-          'cremebrulee__fridge': { id: 'cremebrulee__fridge', name: 'Creme Brulee (Jars)', zone: 'fridge', qty: 8, pctLeft: 100, inStock: true, lastBought: '2026-12-10', lastPackPrice: 7.99, lastPackPieces: 8, unitPrice: 1.00 },
-          'greekyogurt__fridge': { id: 'greekyogurt__fridge', name: 'Greek Yogurt', zone: 'fridge', qty: 1, pctLeft: 20, inStock: true, lastBought: '2026-12-05', lastPackPrice: 5.49, lastPackPieces: 1, unitPrice: 5.49 }
+          'bramipasta__downstairs_pantry': { id: 'bramipasta__downstairs_pantry', name: 'Brami Pasta', zone: 'downstairs_pantry', qty: 2, pctLeft: 100, inStock: true, lastStore: 'Costco', lastBought: '2026-12-10', lastPackPrice: 14.99, lastPackPieces: 4, unitPrice: 3.75, batches: [{ store: 'Costco', date: '2026-12-10', qty: 2, packPrice: 14.99, packPieces: 4, unitPrice: 3.75 }] },
+          'bramipasta__upstairs_pantry': { id: 'bramipasta__upstairs_pantry', name: 'Brami Pasta', zone: 'upstairs_pantry', qty: 2, pctLeft: 100, inStock: true, lastStore: 'Costco', lastBought: '2026-12-10', lastPackPrice: 14.99, lastPackPieces: 4, unitPrice: 3.75, batches: [{ store: 'Costco', date: '2026-12-10', qty: 2, packPrice: 14.99, packPieces: 4, unitPrice: 3.75 }] },
+          'brownnaan__deep_freezer': { id: 'brownnaan__deep_freezer', name: 'Brown Naan (Bags)', zone: 'deep_freezer', qty: 3, pctLeft: 100, inStock: true, lastStore: 'Costco', lastBought: '2026-12-05', lastPackPrice: 6.99, lastPackPieces: 4, unitPrice: 1.75, batches: [{ store: 'Costco', date: '2026-12-05', qty: 3, packPrice: 6.99, packPieces: 4, unitPrice: 1.75 }] },
+          'wholemilk__fridge': { id: 'wholemilk__fridge', name: 'Whole Milk (Half Gallon)', zone: 'fridge', qty: 4, pctLeft: 100, inStock: true, lastStore: 'Costco', lastBought: '2026-12-15', lastPackPrice: 11.79, lastPackPieces: 3, unitPrice: 3.93, batches: [{ store: 'Costco', date: '2026-12-10', qty: 1, packPrice: 11.79, packPieces: 3, unitPrice: 3.93 }, { store: "Woodman's", date: '2026-12-15', qty: 3, packPrice: 11.79, packPieces: 3, unitPrice: 3.93 }] },
+          'cremebrulee__fridge': { id: 'cremebrulee__fridge', name: 'Creme Brulee (Jars)', zone: 'fridge', qty: 8, pctLeft: 100, inStock: true, lastStore: 'Costco', lastBought: '2026-12-10', lastPackPrice: 7.99, lastPackPieces: 8, unitPrice: 1.00, batches: [{ store: 'Costco', date: '2026-12-10', qty: 8, packPrice: 7.99, packPieces: 8, unitPrice: 1.00 }] },
+          'greekyogurt__fridge': { id: 'greekyogurt__fridge', name: 'Greek Yogurt', zone: 'fridge', qty: 1, pctLeft: 20, inStock: true, lastStore: 'Costco', lastBought: '2026-12-05', lastPackPrice: 5.49, lastPackPieces: 1, unitPrice: 5.49, batches: [{ store: 'Costco', date: '2026-12-05', qty: 1, packPrice: 5.49, packPieces: 1, unitPrice: 5.49 }] }
         },
         thawing: [
           { id: 'thaw_demo_1', name: 'Chicken Breast (Bags)', qty: 1, fromZone: 'deep_freezer', movedAt: new Date(Date.now() - 86400000).toISOString() }
