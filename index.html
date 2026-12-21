@@ -3,35 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16322B">
+<meta name="theme-color" content="#047857">
 <title>PantryPulse</title>
 <style>
 :root{
   color-scheme:light;
   --bg:#EEF2F0; --card:#fff; --ink:#17231F; --mute:#55635D; --line:#D5DDD9; --soft:#F5F8F6;
-  --brand:#16322B; --go:#1F6B52; --go-soft:#DDEEE6;
+  --brand:#0B5F55; --go:#047857; --go-soft:#D5F5E6;
   --late:#B3261E; --late-soft:#FBE4E1; --soon:#8A5200; --soon-soft:#FCEBCB;
-  --deep_freezer:#3B4BA8; --fridge_freezer:#1F76B0; --fridge:#0F766D; --upstairs_pantry:#9A5B00; --downstairs_pantry:#86405A;
+  --deep_freezer:#5B3FD6; --fridge_freezer:#0B72C9; --fridge:#047D5B; --upstairs_pantry:#C2500A; --downstairs_pantry:#B5247F;
+  --deep_freezer2:#7C4DF0; --fridge_freezer2:#0A84B8; --fridge2:#0B8A83; --upstairs_pantry2:#D0400F; --downstairs_pantry2:#9A2FC0;
+  --blue:#257de0; --orange:#f47230; --aqua:#00b894; --yellow:#f2a600; --pink:#ee7fac; --green:#008a17; --violet:#6a4ce2; --red:#ec4647; --gray:#9AA5A0;
   --round:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+body{margin:0;background:linear-gradient(180deg,#DDF8EA 0,#FFF6E3 420px,#FBE9F6 900px,#E9EBFF 1500px) no-repeat var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 h1,h2,h3,.num{font-family:var(--round)}
 h1,h2,h3,p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #7DB8A2;outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-header{background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 12px}
+header{background:linear-gradient(100deg,#047857,#0B7285 48%,#5B3FD6);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 12px}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header h1{font-size:22px;font-weight:800;line-height:1.1}
-#status{font-size:13px;color:#BFD6CD;margin-top:3px}
+#status{font-size:13px;color:#E3FBF1;margin-top:3px}
 #status.bad{color:#FFD08A}
 .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;min-height:44px;padding:8px 14px;font-weight:650;line-height:1.2}
 .btn:active{background:var(--soft)}
-.btn.main{background:var(--go);border-color:var(--go);color:#fff}
+.btn.main{background:linear-gradient(100deg,#047857,#0B7A75);border-color:transparent;color:#fff}
+.btn.ai1{background:linear-gradient(100deg,#6a3fd6,#B5247F);border-color:transparent;color:#fff}
 .btn.quiet{border-color:transparent;background:transparent;color:var(--go);padding:8px 6px}
 .btn.bad{color:var(--late)}
 .btn[disabled]{opacity:.55}
@@ -44,7 +47,8 @@ nav{position:fixed;inset:auto 0 0 0;background:#fff;border-top:1px solid var(--l
 nav .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding:0 6px}
 nav button{background:none;border:0;padding:9px 2px 8px;font-size:12.5px;font-weight:650;color:var(--mute);position:relative;border-top:3px solid transparent}
 nav button svg{display:block;margin:0 auto 3px;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-nav button[aria-current=page]{color:var(--go);border-top-color:var(--go)}
+nav button svg{color:var(--t)}
+nav button[aria-current=page]{color:var(--t);border-top-color:var(--t);background:linear-gradient(180deg,color-mix(in srgb,var(--t) 14%,#fff),#fff)}
 nav b{position:absolute;top:4px;left:calc(50% + 7px);background:var(--late);color:#fff;font-size:11px;min-width:18px;padding:1px 5px;border-radius:9px}
 input,select,textarea{width:100%;font-size:16px;background:#fff;border:1px solid #AEBBB5;border-radius:12px;padding:10px 12px;min-height:46px}
 label{display:block;font-size:14px;font-weight:650;margin-bottom:4px}
@@ -57,17 +61,20 @@ label small{font-weight:400;color:var(--mute);font-size:13px}
 .del:active{background:var(--late-soft);color:var(--late)}
 .del svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* the house: everyday places on top, bulk storage underneath */
-.house{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:12px 0 16px}
-.floor{display:grid;gap:1px;background:var(--line)}
-.floor.up{grid-template-columns:repeat(3,1fr);border-bottom:5px solid var(--brand)}
+.house{margin:12px 0 16px;display:grid;gap:8px}
+.floor{display:grid;gap:8px}
+.floor.up{grid-template-columns:repeat(3,1fr)}
 .floor.down{grid-template-columns:repeat(2,1fr)}
-.room{border:0;background:#fff;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;padding:11px 12px 10px;border-top:5px solid var(--c);min-width:0}
-.room .num{font-size:25px;font-weight:800;line-height:1.1;color:var(--c)}
-.room span{display:block;font-weight:650;font-size:14px;line-height:1.2}
-.room small{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
-.room[aria-pressed=true]{background:var(--c);color:#fff}
-.room[aria-pressed=true] :is(.num,small){color:#fff}
+.room{border:3px solid transparent;background:linear-gradient(140deg,var(--c),var(--c2)) border-box;color:#fff;text-align:left;border-radius:18px;padding:9px 11px;min-width:0;display:flex;flex-direction:column;position:relative;box-shadow:0 3px 10px rgba(30,30,80,.14)}
+.room .num{font-size:27px;font-weight:800;line-height:1.1}
+.room span{font-weight:700;font-size:14px;line-height:1.2}
+.room small{font-size:12.5px;margin-top:2px}
+.room em{position:absolute;right:9px;top:7px;font-style:normal;font-size:23px}
+.house.picked .room:not([aria-pressed=true]){opacity:.62}
+.room[aria-pressed=true]{border-color:#17231F}
 
+.group em{font-style:normal;margin-right:7px}
+.group.tint{background:color-mix(in srgb,var(--g) 20%,#fff);border-left:6px solid var(--g);border-radius:12px;padding:8px 12px}
 .group{font-size:15px;font-weight:750;margin:20px 0 7px;display:flex;justify-content:space-between;align-items:baseline}
 .list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .it{display:flex;align-items:center;gap:10px;padding:11px 10px 11px 14px;border-top:1px solid #E6ECE9}
@@ -115,12 +122,37 @@ label small{font-weight:400;color:var(--mute);font-size:13px}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:4s}}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:60;width:max-content;max-width:calc(100vw - 28px);font-size:15px}
 #toast button{background:none;border:0;color:#9FE0C5;font-weight:750;min-height:40px;padding:0 10px}
-.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.kpi div{background:#fff;padding:12px}
-.kpi .num{font-size:21px;font-weight:800;display:block}
-.bar{display:grid;grid-template-columns:92px 1fr 76px;gap:10px;align-items:center;font-size:14px;padding:6px 0}
-.bar u{display:block;height:16px;border-radius:0 5px 5px 0;background:var(--go);}
-.bar span:last-child{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi div{border-radius:18px;padding:13px 14px;color:#fff;background:linear-gradient(140deg,var(--a),var(--b));box-shadow:0 3px 10px rgba(30,30,80,.14)}
+.kpi span{font-size:14px;font-weight:650}
+.kpi .num{font-size:24px;font-weight:800;display:block}
+.bar{display:grid;grid-template-columns:104px 1fr 72px;gap:10px;align-items:center;font-size:14px;padding:6px 0}
+.bar>span:first-child{overflow-wrap:anywhere;line-height:1.2}
+.bar u{display:flex;gap:2px;height:20px}
+.bar u i{display:block;height:100%;min-width:2px;cursor:pointer}
+.bar u i:last-child{border-radius:0 5px 5px 0}
+.bar>span:last-child{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+.card h3{font-size:17px;margin-bottom:2px}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;align-items:end;margin-top:12px}
+.cols>div{text-align:center;font-size:13px;min-width:0}
+.cols .stack{display:flex;flex-direction:column-reverse;gap:2px;max-width:46px;margin:3px auto 6px;border-bottom:2px solid var(--line)}
+.cols .stack i{display:block;cursor:pointer;min-height:2px}
+.cols .stack i:last-child{border-radius:5px 5px 0 0}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:14px}
+.leg span,.dl span{display:flex;align-items:center;gap:7px}
+.sw{width:12px;height:12px;border-radius:4px;flex:none;display:inline-block}
+.donut{display:flex;align-items:center;gap:16px;margin-top:10px;flex-wrap:wrap}
+.donut svg{width:148px;height:148px;flex:none}
+.donut circle{cursor:pointer}
+.dl{flex:1;min-width:150px;font-size:14px}
+.dl div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.dl b{font-variant-numeric:tabular-nums}
+.line1{width:100%;max-width:520px;display:block;margin:8px auto 0;overflow:visible}
+.line1 text{font-size:11px;fill:var(--mute)}
+#tip{position:fixed;z-index:70;background:var(--ink);color:#fff;border-radius:10px;padding:7px 11px;font-size:14px;pointer-events:none;max-width:240px;transform:translate(-50%,-100%)}
+.dup{background:#FFE9E0;border:2px solid #E2571E;border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.line.isdup{border:2px solid #E2571E;background:#FFF4EE}
+.dupmsg{color:#A33A0B;font-weight:650;font-size:14px;margin-top:6px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .ai{white-space:pre-wrap;margin-top:10px;overflow-wrap:anywhere}
 details summary{cursor:pointer;font-weight:650;padding:10px 0;min-height:44px}
@@ -131,12 +163,12 @@ details summary{cursor:pointer;font-weight:650;padding:10px 0;min-height:44px}
 <header><div class="wrap">
   <div class="grow"><h1 id="appname"></h1><div id="status" role="status">Starting…</div></div>
   <button class="btn" data-a="receipt">Add receipt</button>
-  <button class="btn" data-a="settings" aria-label="Settings" style="background:transparent;border-color:#4B6A60;color:#fff;padding:8px 11px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  <button class="btn" data-a="settings" aria-label="Settings" style="background:transparent;border-color:rgba(255,255,255,.55);color:#fff;padding:8px 11px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
 </div></header>
 <main class="wrap" id="view"></main>
 <nav aria-label="Sections"><div class="wrap" id="tabs"></div></nav>
 <div id="sheet" hidden></div>
-<div id="toast" role="status" hidden></div>
+<div id="tip" hidden></div><div id="toast" role="status" hidden></div>
 <datalist id="dl-items"></datalist><datalist id="dl-stores"></datalist>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -163,11 +195,11 @@ const APP_CONFIG = {
 
 // ==================== PLACES ====================
 const LOC = {
-  fridge:            {name:"Fridge",          near:true},
-  fridge_freezer:    {name:"Fridge Freezer",  near:true,  cold:true},
-  upstairs_pantry:   {name:"Kitchen Pantry",  near:true},
-  deep_freezer:      {name:"Deep Freezer",    cold:true},
-  downstairs_pantry: {name:"Basement Pantry"}
+  fridge:            {e:"🥛",name:"Fridge",          near:true},
+  fridge_freezer:    {e:"❄️",name:"Fridge Freezer",  near:true,  cold:true},
+  upstairs_pantry:   {e:"🥫",name:"Kitchen Pantry",  near:true},
+  deep_freezer:      {e:"🧊",name:"Deep Freezer",    cold:true},
+  downstairs_pantry: {e:"📦",name:"Basement Pantry"}
 };
 const LOCS = Object.keys(LOC);
 
@@ -210,6 +242,11 @@ const KIND = {
   veg:{n:"Other vegetables",g:"Fruit & vegetables",f:7,z:270,t:2,r:/chill?i|pepper|broccoli|cucumber|zucchini|\bpeas\b|beans|okra|bh?indi|cauliflower|cabbage|celery|mushroom|\bcorn\b|eggplant|vegetable|jalape/},
   other:{n:"Not sure",g:"Everything else",r:/$^/}
 };
+const LOOK={"Meat & fish":["🥩","red"],"Dairy & eggs":["🧀","blue"],"Fruit & vegetables":["🍓","green"],"Bread & bakery":["🥖","orange"],"Frozen meals & snacks":["🍕","aqua"],"Cooked food":["🍲","violet"],"Sauces & jars":["🫙","pink"],"Drinks":["🧃","violet"],"Pantry staples":["🍝","yellow"],"Everything else":["🛒","gray"]};
+// chart order keeps neighbouring colours easy to tell apart, also for colour-blind eyes
+const CG=[["Dairy & eggs","blue"],["Bread & bakery","orange"],["Frozen meals & snacks","aqua"],["Pantry staples","yellow"],["Sauces & jars","pink"],["Fruit & vegetables","green"],["Cooked food & drinks","violet"],["Meat & fish","red"],["Everything else","gray"]];
+const cg=g=>g==="Cooked food"||g==="Drinks"?"Cooked food & drinks":g;
+const PAL=["blue","orange","aqua","yellow","pink","green","violet"];
 const GROUPS = ["Meat & fish","Dairy & eggs","Fruit & vegetables","Bread & bakery","Frozen meals & snacks","Cooked food","Sauces & jars","Drinks","Pantry staples","Everything else"];
 function guessKind(name){ const n=String(name).toLowerCase(); for(const k in KIND) if(KIND[k].r.test(n)) return k; return "other"; }
 const kindOf = it => KIND[it.kind] ? it.kind : guessKind(it.name);
@@ -318,6 +355,13 @@ const find = name => { const n=norm(name); if(!n) return null; return S.items["i
 const words = s => new Set(String(s).toLowerCase().split(/[^\p{L}\p{N}]+/u).map(w=>w.replace(/ies$/,"y").replace(/s$/,"")).filter(w=>w.length>1&&!/^(kirkland|ks|organic|signature|good|gather|fresh|frozen|the|and|\d+(oz|lb|ct|pk)?)$/.test(w)));
 function similar(name){ const a=words(name); if(!a.size) return null; let best=null,bs=0.59;
   for(const i of Object.values(S.items)){ const b=words(i.name); if(!b.size) continue; let c=0; a.forEach(w=>{if(b.has(w))c++}); const s=c/(a.size+b.size-c); if(s>bs){bs=s;best=i} } return best; }
+// Was this food already on a saved receipt from the same store on the same day?
+function already(name,st,date,except){ if(!norm(name)||!date) return null; const it=find(name)||similar(name), key=norm(cleanStore(st));
+  for(const r of Object.values(S.receipts)){ if(r.id===except||r.date!==date||norm(cleanStore(r.store))!==key) continue; const l=r.lines.find(l=>norm(l.name)===norm(name)||(it&&l.item===it.id)); if(l) return {r,l}; } return null; }
+// Same store and mostly the same items and prices, but another date: often one receipt whose date was misread.
+function lookalike(){ const L=R.lines.filter(l=>norm(l.name)&&+l.price>0), key=norm(cleanStore(R.store)); if(R.id||L.length<3) return null;
+  return Object.values(S.receipts).find(r=>r.date!==R.date&&norm(cleanStore(r.store))===key&&L.filter(l=>{const i=find(l.name);return r.lines.some(o=>Math.abs(o.price-l.price)<.01&&(norm(o.name)===norm(l.name)||(i&&o.item===i.id)))}).length>=L.length*.7)||null; }
+const dups=()=>R.lines.map(l=>l.lid?null:already(l.name,R.store,R.date,R.id));
 function getItem(name){ let it=find(name); if(it) return it; let id="i_"+norm(name); if(id==="i_"||S.items[id]) id=rid("i_"); return S.items[id]={id,name:name.trim(),lots:{},aliases:[]}; }
 
 // ==================== BRING OVER STOCKPULSE DATA ====================
@@ -392,17 +436,18 @@ function connect(){
 
 // ==================== SCREENS ====================
 const ICON={items:'<path d="M4 10.5 12 4l8 6.5V20H4zM4 14h16"/>',use:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',shop:'<path d="M3 5h2.5l2 10h10l2-7H6.3"/><circle cx="9" cy="19" r="1.3"/><circle cx="16" cy="19" r="1.3"/>',receipts:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',spend:'<path d="M5 20V11M12 20V4M19 20v-6"/>'};
-const TABS={items:"Our food",use:"Use first",shop:"Shop",receipts:"Receipts",spend:"Spending"};
+const TC={items:"#047857",use:"#C2500A",shop:"#B5247F",receipts:"#0B72C9",spend:"#6a3fd6"};
+const TABS={items:"Our food",use:"Use first",shop:"Shop",receipts:"Receipts",spend:"Charts"};
 const items = () => Object.values(S.items).sort((a,b)=>a.name.localeCompare(b.name));
 function urgent(){ const o=[]; items().forEach(i=>lots(i).forEach(l=>{const f=fresh(i,l); if(f.st!=="none") o.push({i,l,f})})); return o.sort((a,b)=>RANK[a.f.st]-RANK[b.f.st]||(a.f.days??99)-(b.f.days??99)); }
 const bringUp = () => items().filter(i=>i.spot&&LOC[i.spot]&&amount(i,i.spot)<=0.25&&LOCS.some(z=>!LOC[z].near&&qty(i,z))&&!LOCS.some(z=>LOC[z].near&&z!==i.spot&&amount(i,z)>0.25));
 const del = (act,label,attrs) => `<button class="del" data-a="${act}" ${attrs} aria-label="Delete ${esc(label)}" title="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>`;
 const delI = i => del("delItem",i.name,`data-id="${i.id}"`);
-const c = z => `style="--c:var(--${z})"`;
+const c = z => `style="--c:var(--${z});--c2:var(--${z}2)"`;
 
 function render(fromSync){
   const u=urgent().filter(x=>/late|now/.test(x.f.st)).length, sh=items().filter(wanted).length+Object.keys(S.extra).length;
-  $("tabs").innerHTML=Object.keys(TABS).map(t=>`<button data-a="tab" data-t="${t}" ${ui.tab===t?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t]}</svg>${TABS[t]}${t==="use"&&u?`<b>${u}</b>`:t==="shop"&&sh?`<b>${sh}</b>`:""}</button>`).join("");
+  $("tabs").innerHTML=Object.keys(TABS).map(t=>`<button style="--t:${TC[t]}" data-a="tab" data-t="${t}" ${ui.tab===t?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t]}</svg>${TABS[t]}${t==="use"&&u?`<b>${u}</b>`:t==="shop"&&sh?`<b>${sh}</b>`:""}</button>`).join("");
   $("dl-items").innerHTML=items().map(i=>`<option value="${esc(i.name)}">`).join("");
   $("dl-stores").innerHTML=[...new Set(["Costco","Target","Aldi",...Object.values(S.receipts).map(r=>r.store)])].sort().map(x=>`<option value="${esc(x)}">`).join("");
   const el=document.activeElement, keep=el&&el.id==="q"?[el.selectionStart]:null;
@@ -417,7 +462,7 @@ function questions(){ return Object.entries(S.questions).map(([id,q])=>{
 
 const VIEW={
 items(){
-  const room=z=>{ const n=items().filter(i=>qty(i,z)).length, d=S.checks[z]; return `<button class="room" ${c(z)} data-a="loc" data-loc="${z}" aria-pressed="${ui.loc===z}"><b class="num">${n}</b><span>${LOC[z].name}</span><small>${d?"Checked "+ago(d):"Not checked yet"}</small></button>`; };
+  const room=z=>{ const n=items().filter(i=>qty(i,z)).length, d=S.checks[z]; return `<button class="room" ${c(z)} data-a="loc" data-loc="${z}" aria-pressed="${ui.loc===z}"><em aria-hidden="true">${LOC[z].e}</em><b class="num">${n}</b><span>${LOC[z].name}</span><small>${d?"Checked "+ago(d):"Not checked"}</small></button>`; };
   const q=ui.q.trim().toLowerCase(), z=ui.loc;
   let L=items().filter(i=>(q?(i.name+" "+i.aliases.join(" ")).toLowerCase().includes(q):qty(i))&&(!z||qty(i,z)));
   const row=i=>{ const f=worst(i,z), has=LOCS.filter(x=>qty(i,x)); return `<div class="it"><button class="open" data-a="item" data-id="${i.id}"><div class="nm">${esc(i.name)}</div>
@@ -426,17 +471,18 @@ items(){
     ${has.length?`<button class="btn" data-a="quickUse" data-id="${i.id}" aria-label="Used 1 ${esc(i.name)}">Used 1</button>`:`<button class="btn" data-a="add" data-id="${i.id}">Add</button>`}${delI(i)}</div>`; };
   const g={}; L.forEach(i=>{const k=KIND[kindOf(i)].g;(g[k]=g[k]||[]).push(i)});
   return questions()+`<div class="row"><input id="q" type="search" aria-label="Search all food" placeholder="Do we have…?" value="${esc(ui.q)}"><button class="btn main" data-a="add">Add</button></div>
-  <div class="house"><div class="floor up">${LOCS.slice(0,3).map(room).join("")}</div><div class="floor down">${LOCS.slice(3).map(room).join("")}</div></div>
+  <div class="house ${z?"picked":""}"><div class="floor up">${LOCS.slice(0,3).map(room).join("")}</div><div class="floor down">${LOCS.slice(3).map(room).join("")}</div></div>
   ${z?`<div class="row wrapit"><h2 class="grow" style="font-size:19px">${LOC[z].name}</h2><button class="btn main" data-a="check" data-loc="${z}">Check what's here</button><button class="btn" data-a="loc" data-loc="">Show all</button></div>`:""}
-  ${L.length?GROUPS.filter(k=>g[k]).map(k=>`<h3 class="group">${k}</h3><div class="list">${g[k].map(row).join("")}</div>`).join(""):`<div class="list"><div class="empty">${q?`No “${esc(ui.q)}” ${z?"in "+LOC[z].name:"in the house"}.`:"Nothing here yet. Add a receipt or tap Add."}</div></div>`}`;
+  ${L.length?GROUPS.filter(k=>g[k]).map(k=>`<h3 class="group tint" style="--g:var(--${LOOK[k][1]})"><span><em aria-hidden="true">${LOOK[k][0]}</em>${k}</span><span>${g[k].length}</span></h3><div class="list">${g[k].map(row).join("")}</div>`).join(""):`<div class="list"><div class="empty">${q?`No “${esc(ui.q)}” ${z?"in "+LOC[z].name:"in the house"}.`:"Nothing here yet. Add a receipt or tap Add."}</div></div>`}`;
 },
 use(){
   const U=urgent(), sec=(t,sub,f)=>{const a=U.filter(x=>f(x.f.st)); return a.length?`<h3 class="group"><span>${t}</span></h3>${sub?`<p class="small mute" style="margin:-4px 0 8px">${sub}</p>`:""}<div class="list">${a.map(row).join("")}</div>`:""};
   const row=({i,l,f})=>`<div class="it" style="display:block"><div class="row" style="align-items:flex-start"><button class="open" data-a="item" data-id="${i.id}"><div class="nm">${esc(i.name)}</div><span class="tag ${f.st}">${f.label}</span> <span class="at" ${c(l.loc)}><i></i>${LOC[l.loc].name}: ${l.open&&l.qty===1?FR[l.open]+" left":unitN(i,l.qty)}</span><div class="small mute" style="margin-top:4px">${esc(f.why)}</div></button>${delI(i)}</div>
    ${f.st==="ok"?"":`<div class="row wrapit" style="margin-top:9px"><button class="btn" data-a="lotGone" data-id="${i.id}" data-lot="${l.id}">All gone</button><button class="btn" data-a="lotDate" data-id="${i.id}" data-lot="${l.id}">Set date</button>${!LOC[l.loc].cold&&!l.thawedAt&&KIND[kindOf(i)].z&&f.st!=="late"?`<button class="btn" data-a="move" data-id="${i.id}" data-from="${l.loc}" data-to="fridge_freezer">Freeze it</button>`:""}</div>`}</div>`;
-  const ok=U.filter(x=>x.f.st==="ok");
-  return `<div class="card"><div class="row"><div class="grow"><b>What can we cook?</b><p class="small mute">Ideas that start with the food below.</p></div><button class="btn main" data-a="aiMeals" ${ui.ai.busy?"disabled":""}>${ui.ai.busy==="meals"?"Thinking…":"Get ideas"}</button></div>${ui.ai.meals?`<div class="ai">${rich(ui.ai.meals)}</div>`:""}</div>`+
-  (sec("Check these","Past the usual time. Look and smell before you decide; for meat, fish and thawed food, don't take the chance.",s=>s==="late")+sec("Use today or tomorrow","",s=>s==="now")+sec("Use in the next 3 days","",s=>s==="soon")+sec("Needs a date","",s=>s==="ask")+sec("Frozen a long time","",s=>s==="old")||`<div class="list"><div class="empty">Nothing needs using up right now.</div></div>`)+
+  const ok=U.filter(x=>x.f.st==="ok"), cnt=f=>U.filter(x=>f.includes(x.f.st)).length;
+  const D=[["Check it","late","--red"],["By tomorrow","now","--orange"],["Next 3 days","soon","--yellow"],["Still fresh","ok","--green"]].map(([n,k,v])=>({n,v:cnt([k]),c:`var(${v})`}));
+  return (U.length?`<div class="card"><h3>How fresh is our food?</h3>${donut(D,"tracked",v=>v,true)}</div>`:"")+`<div class="card"><div class="row"><div class="grow"><b>🍳 What can we cook?</b><p class="small mute">Ideas that start with the food below.</p></div><button class="btn ai1" data-a="aiMeals" ${ui.ai.busy?"disabled":""}>${ui.ai.busy==="meals"?"Thinking…":"Get ideas"}</button></div>${ui.ai.meals?`<div class="ai">${rich(ui.ai.meals)}</div>`:""}</div>`+
+  (sec("🔴 Check these","Past the usual time. Look and smell before you decide; for meat, fish and thawed food, don't take the chance.",s=>s==="late")+sec("🟠 Use today or tomorrow","",s=>s==="now")+sec("🟡 Use in the next 3 days","",s=>s==="soon")+sec("📅 Needs a date","",s=>s==="ask")+sec("🥶 Frozen a long time","",s=>s==="old")||`<div class="list"><div class="empty">Nothing needs using up right now.</div></div>`)+
   (ok.length?`<details style="margin-top:14px"><summary>Still fresh (${ok.length})</summary><div class="list">${ok.map(row).join("")}</div></details>`:"")+
   `<p class="small mute" style="margin-top:16px">Times are typical guidelines from US food-storage charts, counted from the day you bought, opened or thawed it. A package date you enter always wins.</p>`;
 },
@@ -445,9 +491,9 @@ shop(){
   W.forEach(i=>{const s=(lastBuy(i)||{}).store||"Any store";(by[s]=by[s]||[]).push(i)});
   const ex=Object.entries(S.extra);
   return `<div class="row"><input id="extra" aria-label="Add to shopping list" placeholder="Add something to buy"><button class="btn main" data-a="extraAdd">Add</button></div>
-  ${B.length?`<h3 class="group">Bring up, don't buy</h3><div class="list">${B.map(i=>{const from=LOCS.find(z=>!LOC[z].near&&qty(i,z));return `<div class="it"><button class="open" data-a="item" data-id="${i.id}"><div class="nm">${esc(i.name)}</div><span class="at" ${c(from)}><i></i>${LOC[from].name}: ${describe(i,from)}</span></button><button class="btn" data-a="move" data-id="${i.id}" data-from="${from}" data-to="${i.spot}">Move</button>${delI(i)}</div>`}).join("")}</div>`:""}
-  ${ex.length?`<h3 class="group">Your notes</h3><div class="list">${ex.map(([id,e])=>`<div class="it"><div class="grow nm">${esc(e.name)}</div><button class="btn" data-a="extraDone" data-id="${id}">Got it</button>${del("extraDel",e.name,`data-id="${id}"`)}</div>`).join("")}</div>`:""}
-  ${Object.keys(by).sort((a,b)=>(a==="Any store")-(b==="Any store")||by[b].length-by[a].length).map(s=>`<h3 class="group">${esc(s)}</h3><div class="list">${by[s].map(i=>{const b=lastBuy(i),q=qty(i);return `<div class="it" style="flex-wrap:wrap"><button class="open" style="flex-basis:200px" data-a="item" data-id="${i.id}"><div class="nm">${esc(i.name)}</div><div class="small mute">${q?"Low: "+describe(i):"Out"}${b&&b.price?`, last ${money(b.price)}`:""}</div></button><div class="row" style="margin-left:auto"><button class="btn quiet" data-a="skip" data-id="${i.id}">Don't need</button><button class="btn" data-a="add" data-id="${i.id}">Got it</button>${delI(i)}</div></div>`}).join("")}</div>`).join("")}
+  ${B.length?`<h3 class="group">⬆️ Bring up, don't buy</h3><div class="list">${B.map(i=>{const from=LOCS.find(z=>!LOC[z].near&&qty(i,z));return `<div class="it"><button class="open" data-a="item" data-id="${i.id}"><div class="nm">${esc(i.name)}</div><span class="at" ${c(from)}><i></i>${LOC[from].name}: ${describe(i,from)}</span></button><button class="btn" data-a="move" data-id="${i.id}" data-from="${from}" data-to="${i.spot}">Move</button>${delI(i)}</div>`}).join("")}</div>`:""}
+  ${ex.length?`<h3 class="group">📝 Your notes</h3><div class="list">${ex.map(([id,e])=>`<div class="it"><div class="grow nm">${esc(e.name)}</div><button class="btn" data-a="extraDone" data-id="${id}">Got it</button>${del("extraDel",e.name,`data-id="${id}"`)}</div>`).join("")}</div>`:""}
+  ${Object.keys(by).sort((a,b)=>(a==="Any store")-(b==="Any store")||by[b].length-by[a].length).map(s=>`<h3 class="group"><span>🛍️ ${esc(s)}</span></h3><div class="list">${by[s].map(i=>{const b=lastBuy(i),q=qty(i);return `<div class="it" style="flex-wrap:wrap"><button class="open" style="flex-basis:200px" data-a="item" data-id="${i.id}"><div class="nm">${esc(i.name)}</div><div class="small mute">${q?"Low: "+describe(i):"Out"}${b&&b.price?`, last ${money(b.price)}`:""}</div></button><div class="row" style="margin-left:auto"><button class="btn quiet" data-a="skip" data-id="${i.id}">Don't need</button><button class="btn" data-a="add" data-id="${i.id}">Got it</button>${delI(i)}</div></div>`}).join("")}</div>`).join("")}
   ${W.length||ex.length?`<button class="btn" style="width:100%;margin-top:16px" data-a="copy">Copy list</button>`:`<div class="list" style="margin-top:14px"><div class="empty">Nothing to buy. Food shows up here when the whole house is nearly out of it.</div></div>`}`;
 },
 receipts(){
@@ -458,19 +504,38 @@ receipts(){
     <details><summary class="small">Show items</summary>${r.lines.map(l=>`<div class="batch"><span>${l.pcs>1?l.pcs+" × ":""}${esc(l.name)}</span><span>${money(l.price)}${l.pcs>1&&l.price?` <span class="mute">(${money(l.price/l.pcs)} each)</span>`:""}</span></div>`).join("")}</details></div>`}).join("")||`<div class="list"><div class="empty">No receipts yet.</div></div>`);
 },
 spend(){
-  const R=Object.values(S.receipts), m0=today().slice(0,7), M={}, T={};
-  R.forEach(r=>{const m=(r.date||"").slice(0,7);if(m)M[m]=(M[m]||0)+(+r.total||0);T[r.store]=(T[r.store]||0)+(+r.total||0)});
-  const y=+m0.slice(0,4),mo=+m0.slice(5), months=[...Array(6)].map((_,k)=>iso(new Date(y,mo-6+k,1)).slice(0,7));
-  const mm=Math.max(1,...months.map(k=>M[k]||0)), tm=Math.max(1,...Object.values(T));
-  const st={}; R.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).forEach(r=>r.lines.forEach(l=>{const k=l.item||norm(l.name),e=st[k]=st[k]||{name:(S.items[l.item]||l).name,dates:[],each:[],tot:0,n:0};e.tot+=+l.price||0;e.n++;if(r.date&&!e.dates.includes(r.date))e.dates.push(r.date);if(l.price)e.each.push(l.price/(l.pcs||1))}));
-  const F=Object.values(st).sort((a,b)=>b.tot-a.tot), prev=months[4];
-  return `<div class="kpi"><div><span class="small mute">This month</span><b class="num">${money(M[m0]||0)}</b></div><div><span class="small mute">Last month</span><b class="num">${money(M[prev]||0)}</b></div><div><span class="small mute">Receipts</span><b class="num">${R.length}</b></div></div>
-  <div class="card" style="margin-top:12px"><h3>By month</h3>${months.map(k=>`<div class="bar"><span>${new Date(k+"-15T12:00").toLocaleDateString("en-US",{month:"short",year:"numeric"})}</span><span><u style="width:${(M[k]||0)/mm*100}%"></u></span><span>${money(M[k]||0)}</span></div>`).join("")}</div>
-  <div class="card"><h3>By store, all time</h3>${Object.keys(T).sort((a,b)=>T[b]-T[a]).map(k=>`<div class="bar"><span style="overflow-wrap:anywhere">${esc(k)}</span><span><u style="width:${T[k]/tm*100}%"></u></span><span>${money(T[k])}</span></div>`).join("")||'<p class="mute">No receipts yet.</p>'}</div>
-  <div class="card"><div class="row"><div class="grow"><b>Spending review</b><p class="small mute">AI looks for price jumps and overbuying.</p></div><button class="btn main" data-a="aiSpend" ${ui.ai.busy?"disabled":""}>${ui.ai.busy==="spend"?"Reading…":"Review"}</button></div>${ui.ai.spend?`<div class="ai">${rich(ui.ai.spend)}</div>`:""}</div>
-  <h3 class="group">Where the money goes</h3><div class="list">${F.map(e=>{const p=e.each,ch=p.length>1?p[p.length-1]-p[p.length-2]:0,gap=e.dates.length>1?Math.round(between(e.dates[0],e.dates[e.dates.length-1])/(e.dates.length-1)):0;
-    return `<div class="it"><div class="grow"><div class="nm">${esc(e.name)}</div><div class="small mute">Bought ${e.n===1?"once":e.n+" times"}${gap?`, about every ${span(gap)}`:""}${Math.abs(ch)>=0.05?`. Last price ${ch>0?"up":"down"} ${money(Math.abs(ch))}`:""}</div></div><b class="num">${money(e.tot)}</b></div>`}).join("")||'<div class="empty">Add receipts to see this.</div>'}</div>`;
+  const RR=Object.values(S.receipts).sort((a,b)=>(a.date||"").localeCompare(b.date||"")), m0=today().slice(0,7), y=+m0.slice(0,4), mo=+m0.slice(5);
+  const months=[...Array(6)].map((_,k)=>iso(new Date(y,mo-6+k,1)).slice(0,7)), mName=k=>new Date(k+"-15T12:00").toLocaleDateString("en-US",{month:"short"});
+  const names=[...new Set(RR.slice().sort((a,b)=>a.id.localeCompare(b.id)).map(r=>r.store))], sc=n=>{const i=names.indexOf(n);return i<PAL.length?`var(--${PAL[i]})`:"var(--gray)"};
+  const M={},T={},G={}; RR.forEach(r=>{const m=(r.date||"").slice(0,7),t=+r.total||0;(M[m]=M[m]||{})[r.store]=(M[m][r.store]||0)+t;T[r.store]=(T[r.store]||0)+t;
+    r.lines.forEach(l=>{const g=cg(KIND[S.items[l.item]?kindOf(S.items[l.item]):guessKind(l.name)].g);G[g]=(G[g]||0)+(+l.price||0)})});
+  const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0), mx=Math.max(1,...months.map(m=>sum(M[m]))), tm=Math.max(1,...Object.values(T)), all=sum(T);
+  const st={}; RR.forEach(r=>r.lines.forEach(l=>{const k=l.item||norm(l.name),i=S.items[l.item],e=st[k]=st[k]||{k,name:(i||l).name,g:cg(KIND[i?kindOf(i):guessKind(l.name)].g),dates:[],buys:[],tot:0,n:0};e.tot+=+l.price||0;e.n++;if(r.date&&!e.dates.includes(r.date))e.dates.push(r.date);if(+l.price&&r.date)e.buys.push({d:r.date,v:+l.price,s:r.store})}));
+  const F=Object.values(st).sort((a,b)=>b.tot-a.tot), fm=Math.max(1,...F.map(e=>e.tot)), gc=g=>`var(--${(CG.find(x=>x[0]===g)||[0,"gray"])[1]})`;
+  const P=F.filter(e=>e.buys.length>1), pick=P.find(e=>e.k===ui.price)||P[0];
+  const t0=dnum(today()), wk=[...Array(8)].map((_,i)=>{const end=t0-7*(7-i);return {d:iso(new Date((end+.5)*864e5)),v:RR.filter(r=>{const d=dnum(r.date);return d!==null&&d<=end&&d>end-7}).reduce((a,r)=>a+(+r.total||0),0)}});
+  const inHouse=LOCS.map(z=>({z,g:CG.map(([g,col])=>({g,col,n:items().filter(i=>qty(i,z)&&cg(KIND[kindOf(i)].g)===g).length})).filter(x=>x.n)})), hm=Math.max(1,...inHouse.map(h=>h.g.reduce((a,x)=>a+x.n,0)));
+  const used=CG.filter(([g])=>inHouse.some(h=>h.g.some(x=>x.g===g)));
+  return `<div class="kpi"><div style="--a:#047D5B;--b:#0B8A83"><span>💵 This month</span><b class="num">${money(sum(M[m0]))}</b></div><div style="--a:#5B3FD6;--b:#8A3FD0"><span>🗓️ Last month</span><b class="num">${money(sum(M[months[4]]))}</b></div><div style="--a:#0B72C9;--b:#0A7FA8"><span>🧾 Average receipt</span><b class="num">${money(RR.length?all/RR.length:0)}</b></div><div style="--a:#C2500A;--b:#C22A5B"><span>🛒 All time, ${RR.length} ${RR.length===1?"receipt":"receipts"}</span><b class="num">${money(all)}</b></div></div>
+  ${RR.length?`<div class="card"><h3>📊 Spending by month</h3><div class="cols">${months.map(m=>`<div>${sum(M[m])?"$"+Math.round(sum(M[m])):""}<div class="stack">${names.filter(n=>M[m]&&M[m][n]>0).map(n=>`<i style="height:${M[m][n]/mx*150}px;background:${sc(n)}" data-tip="${esc(n)}, ${mName(m)}: ${money(M[m][n])}"></i>`).join("")}</div>${mName(m)}</div>`).join("")}</div><div class="leg">${names.map(n=>`<span><i class="sw" style="background:${sc(n)}"></i>${esc(n)}</span>`).join("")}</div></div>
+  <div class="card"><h3>🍩 What kind of food we buy</h3><p class="small mute">From item prices, all time.</p>${donut(CG.filter(([g])=>G[g]>0).map(([g,col])=>({n:g,v:G[g],c:`var(--${col})`})),"on food",v=>money(v))}</div>
+  <div class="card"><h3>🏪 By store, all time</h3>${Object.keys(T).sort((a,b)=>T[b]-T[a]).map(k=>`<div class="bar"><span>${esc(k)}</span><span><u><i style="width:${T[k]/tm*100}%;background:${sc(k)}" data-tip="${esc(k)}: ${money(T[k])}"></i></u></span><span>${money(T[k])}</span></div>`).join("")}</div>
+  <div class="card"><h3>📈 Week by week</h3><p class="small mute">Total spent in each of the last 8 weeks.</p>${lineChart(wk,"var(--violet)","Week ending ")}</div>
+  <div class="card"><h3>🏆 Top 10 foods by cost</h3>${F.slice(0,10).map(e=>`<div class="bar"><span>${esc(e.name)}</span><span><u><i style="width:${e.tot/fm*100}%;background:${gc(e.g)}" data-tip="${esc(e.name)} (${esc(e.g)}): ${money(e.tot)}, bought ${e.n===1?"once":e.n+" times"}"></i></u></span><span>${money(e.tot)}</span></div>`).join("")}<div class="leg">${CG.filter(([g])=>F.slice(0,10).some(e=>e.g===g)).map(([g,col])=>`<span><i class="sw" style="background:var(--${col})"></i>${g}</span>`).join("")}</div></div>
+  ${pick?`<div class="card"><h3>🏷️ Price tracker</h3><label for="pricepick" class="small mute" style="font-weight:400">Pick a food to see what you paid each time.</label><select id="pricepick">${opts(P.map(e=>[e.k,e.name]),pick.k)}</select>${lineChart(pick.buys,"var(--orange)","",true)}</div>`:""}`:`<div class="card"><div class="empty">Add a receipt to fill in the spending charts.</div></div>`}
+  ${used.length?`<div class="card"><h3>🏠 What's stored where</h3><p class="small mute">Number of different foods in each place.</p>${inHouse.map(h=>`<div class="bar" style="grid-template-columns:104px 1fr 30px"><span>${LOC[h.z].e} ${LOC[h.z].name}</span><span><u style="width:${h.g.reduce((a,x)=>a+x.n,0)/hm*100}%">${h.g.map(x=>`<i style="flex:${x.n};background:var(--${x.col})" data-tip="${esc(x.g)} in ${LOC[h.z].name}: ${x.n}"></i>`).join("")}</u></span><span>${h.g.reduce((a,x)=>a+x.n,0)}</span></div>`).join("")}<div class="leg">${used.map(([g,col])=>`<span><i class="sw" style="background:var(--${col})"></i>${g}</span>`).join("")}</div></div>`:""}
+  <div class="card"><div class="row"><div class="grow"><b>✨ Spending review</b><p class="small mute">AI looks for price jumps and overbuying.</p></div><button class="btn ai1" data-a="aiSpend" ${ui.ai.busy?"disabled":""}>${ui.ai.busy==="spend"?"Reading…":"Review"}</button></div>${ui.ai.spend?`<div class="ai">${rich(ui.ai.spend)}</div>`:""}</div>
+  <details class="card"><summary>All foods and how often we buy them</summary>${F.map(e=>{const p=e.buys,ch=p.length>1?p[p.length-1].v-p[p.length-2].v:0,gap=e.dates.length>1?Math.round(between(e.dates[0],e.dates[e.dates.length-1])/(e.dates.length-1)):0;
+    return `<div class="it" style="padding-left:0;padding-right:0"><div class="grow"><div class="nm">${esc(e.name)}</div><div class="small mute">Bought ${e.n===1?"once":e.n+" times"}${gap?`, about every ${span(gap)}`:""}${Math.abs(ch)>=0.05?`. Last price ${ch>0?"up":"down"} ${money(Math.abs(ch))}`:""}</div></div><b class="num">${money(e.tot)}</b></div>`}).join("")}</details>`;
 }};
+function donut(D,word,fmt,whole){ const tot=D.reduce((a,d)=>a+d.v,0), C=2*Math.PI*54; let at=0; const many=D.filter(d=>d.v>0).length>1;
+  return `<div class="donut"><svg viewBox="0 0 148 148" role="img" aria-label="${esc(D.map(d=>d.n+" "+fmt(d.v)).join(", "))}">${D.filter(d=>d.v>0).map(d=>{const len=d.v/tot*C,o=`<circle cx="74" cy="74" r="54" fill="none" stroke="${d.c}" stroke-width="26" stroke-dasharray="${Math.max(1,len-(many?2:0))} ${C}" stroke-dashoffset="${-at}" transform="rotate(-90 74 74)" data-tip="${esc(d.n)}: ${fmt(d.v)} (${Math.round(d.v/tot*100)}%)"/>`;at+=len;return o}).join("")}<text x="74" y="76" text-anchor="middle" style="font:800 ${whole?26:18}px var(--round);fill:var(--ink)">${whole?tot:"$"+Math.round(tot)}</text><text x="74" y="92" text-anchor="middle" style="font-size:12px;fill:var(--mute)">${word}</text></svg>
+  <div class="dl">${D.map(d=>`<div><span><i class="sw" style="background:${d.c}"></i>${esc(d.n)}</span><b>${fmt(d.v)}</b></div>`).join("")}</div></div>`; }
+function lineChart(P,col,pre,time){ const W=320,H=130,mx=Math.max(1,...P.map(p=>p.v)), a=dnum(P[0].d), b=dnum(P[P.length-1].d), X=(p,i)=>18+(time&&b>a?(dnum(p.d)-a)/(b-a):P.length>1?i/(P.length-1):.5)*(W-36), Y=v=>H-24-v/mx*(H-48);
+  const pt=P.map((p,i)=>[X(p,i),Y(p.v)]), last=P.length-1, top=P.findIndex(p=>p.v===mx), lab=new Set([top,last]);
+  return `<svg class="line1" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(P.map(p=>nice(p.d)+" "+money(p.v)).join(", "))}"><line x1="8" x2="${W-8}" y1="${H-24}" y2="${H-24}" stroke="var(--line)"/><path d="M${pt[0][0]} ${H-24}L${pt.map(q=>q.join(" ")).join("L")}L${pt[last][0]} ${H-24}Z" fill="${col}" opacity=".16"/><path d="M${pt.map(q=>q.join(" ")).join("L")}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
+  ${pt.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="${col}" stroke="#fff" stroke-width="2"/>${lab.has(i)&&P[i].v&&!(i===last&&i!==top&&Math.abs(pt[top][0]-q[0])<44)?`<text x="${Math.min(W-20,Math.max(20,q[0]))}" y="${q[1]-10}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${money(P[i].v)}</text>`:""}<circle cx="${q[0]}" cy="${q[1]}" r="17" fill="transparent" style="cursor:pointer" data-tip="${pre}${nice(P[i].d)}: ${money(P[i].v)}${P[i].s?" at "+esc(P[i].s):""}"/>`).join("")}
+  <text x="8" y="${H-6}">${nice(P[0].d)}</text>${last?`<text x="${W-8}" y="${H-6}" text-anchor="end">${nice(P[last].d)}</text>`:""}</svg>`; }
 const rich = t => esc(t).replace(/^#+\s*(.+)$/gm,"<b>$1</b>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^\s*\*\s+/gm,"• ");
 
 // ==================== SHEETS ====================
@@ -516,15 +581,17 @@ add(x){ const i=S.items[x.id], b=i&&lastBuy(i), z=x.loc||ui.loc||(i&&(i.put||i.s
 check(x){ const L=items().filter(i=>qty(i,x.loc)||x.done[i.id]), n=L.filter(i=>x.done[i.id]).length; return {t:"Check "+LOC[x.loc].name,s:`${n} of ${L.length} done. Fix the count, then tick it.`,b:`<div class="list">${L.map(i=>`<div class="it" style="flex-wrap:wrap;${x.done[i.id]?"background:var(--go-soft)":""}"><div class="grow" style="flex-basis:100%"><span class="nm">${esc(i.name)}</span> <span class="small mute">${qty(i,x.loc)?describe(i,x.loc):"gone"}</span></div><div class="step"><button data-a="dec" data-id="${i.id}" data-loc="${x.loc}" aria-label="One less">−</button><b>${qty(i,x.loc)}</b><button data-a="inc" data-id="${i.id}" data-loc="${x.loc}" aria-label="One more">+</button></div><span class="grow"></span><button class="btn bad" data-a="ckGone" data-id="${i.id}">Gone</button><button class="btn ${x.done[i.id]?"":"main"}" data-a="ckOk" data-id="${i.id}">${x.done[i.id]?"✓ Done":"It's here"}</button>${delI(i)}</div>`).join("")||'<div class="empty">Nothing listed here. Add what you find.</div>'}</div><button class="btn" style="width:100%;margin-top:12px" data-a="ckFound">Found something not listed</button>`,f:`<button class="btn main" style="width:100%" data-a="ckEnd">Finish check</button>`}; },
 scan(){ return {t:"Add receipt",b:`<label class="drop"><b>Take a photo or choose a picture</b><br><span class="small mute">The photo goes to Google Gemini to be read. It isn't saved in this app.</span><input type="file" id="file" accept="image/*"></label><div class="field" style="margin-top:18px"><label for="paste">Or paste the receipt text</label><textarea id="paste" rows="5" placeholder="From a Costco digital receipt or order email"></textarea></div>`,f:`<button class="btn" data-a="blankReceipt">Type it in</button><button class="btn main" data-a="readText">Read text</button>`}; },
 busy(){ return {t:"Reading receipt",b:`<div class="spin"></div><p style="text-align:center;padding-bottom:26px">Finding food items and pack sizes…</p>`}; },
-review(){ const sum=R.lines.reduce((n,l)=>n+(+l.price||0),0); return {t:R.id?"Edit receipt":"Check the receipt",s:R.id?"Changing a count also updates what's in stock.":"Confirm pack counts and where each thing goes.",b:`<div class="two field"><div><label for="r-s">Store</label><input id="r-s" list="dl-stores" data-r="store" value="${esc(R.store)}"></div><div><label for="r-d">Date</label><input id="r-d" type="date" data-r="date" value="${R.date}"></div></div>
+review(){ const dp=dups(), nd=dp.filter(Boolean).length, la=nd?null:lookalike(); const sum=R.lines.reduce((n,l)=>n+(+l.price||0),0); return {t:R.id?"Edit receipt":"Check the receipt",s:R.id?"Changing a count also updates what's in stock.":"Confirm pack counts and where each thing goes.",b:`${nd?`<div class="dup"><b>⚠️ ${nd===1?"1 item was":nd+" items were"} already added</b><p class="small">You have a ${esc(cleanStore(R.store)||"")} receipt from ${nice(R.date)} with ${nd===1?"the same item":"the same items"}. Adding again would count ${nd===1?"it":"them"} twice.</p><button class="btn" style="margin-top:9px" data-a="skipDups">Remove ${nd===1?"it":"those "+nd} from this receipt</button></div>`:la?`<div class="dup"><b>⚠️ This looks like a receipt you already added</b><p class="small">Your ${esc(la.store)} receipt from ${nice(la.date)} has nearly the same items and prices. Check the date below.</p></div>`:""}<div class="two field"><div><label for="r-s">Store</label><input id="r-s" list="dl-stores" data-r="store" value="${esc(R.store)}"></div><div><label for="r-d">Date</label><input id="r-d" type="date" data-r="date" value="${R.date}"></div></div>
   <div class="field"><label for="r-t">Receipt total</label><div class="row"><input id="r-t" type="number" step="0.01" inputmode="decimal" data-r="total" value="${R.total}"><button class="btn" style="flex:none" data-a="useSum">Use ${money(sum)}</button></div></div>
-  ${R.lines.map((l,k)=>{ const it=find(l.name), near=!it&&l.name&&!l.lid?similar(l.name):null, ask=l.ask&&+l.pcs===1; return `<div class="line ${ask?"ask":""}"><div class="row"><input aria-label="Item name" list="dl-items" data-l="${k}" data-f="name" value="${esc(l.name)}" placeholder="Item"><button class="x" data-a="delLine" data-k="${k}" aria-label="Remove line">✕</button></div>
+  ${R.lines.map((l,k)=>{ const it=find(l.name), near=!it&&l.name&&!l.lid?similar(l.name):null, ask=l.ask&&+l.pcs===1, dd=dp[k]; return `<div class="line ${dd?"isdup":ask?"ask":""}"><div class="row"><input aria-label="Item name" list="dl-items" data-l="${k}" data-f="name" value="${esc(l.name)}" placeholder="Item"><button class="x" data-a="delLine" data-k="${k}" aria-label="Remove line">✕</button></div>
    ${near?`<button class="btn quiet" data-a="sameAs" data-k="${k}" data-id="${near.id}">Same as ${esc(near.name)}? Tap to match</button>`:it&&!l.lid&&qty(it)?`<div class="small" style="color:var(--go);margin-top:5px">You have ${LOCS.filter(z=>qty(it,z)).map(z=>describe(it,z)+" in "+LOC[z].name).join("; ")}</div>`:""}
+   ${dd?`<div class="dupmsg">⚠️ Already added: ${norm(dd.l.name)!==norm(l.name)?esc(dd.l.name)+", ":""}${money(dd.l.price)} on ${nice(dd.r.date)}</div>`:""}
    <div class="g"><div><label>Pieces<input type="number" min="1" inputmode="numeric" data-l="${k}" data-f="pcs" value="${l.pcs}"></label></div><div><label>Price<input type="number" step="0.01" inputmode="decimal" data-l="${k}" data-f="price" value="${l.price}"></label></div>
    <div>${l.lid?`<label>Went to<select disabled>${locOpts(l.loc)}</select></label>`:`<label>Goes in<select data-l="${k}" data-f="loc">${locOpts(l.loc)}</select></label>`}</div></div>
    ${ask?`<div class="small" style="color:var(--soon);font-weight:650;margin-top:6px">Is this a multi-pack? Enter how many are inside.</div>`:""}
    ${l.lid?"":l.loc2?`<div class="g" style="grid-template-columns:78px 1fr 44px;align-items:end"><label>Of those<input type="number" min="1" inputmode="numeric" data-l="${k}" data-f="n2" value="${l.n2}"></label><label>go in<select data-l="${k}" data-f="loc2">${locOpts(l.loc2,l.loc)}</select></label><button class="x" data-a="unsplit" data-k="${k}" aria-label="Don't split">✕</button></div>`:+l.pcs>1?`<button class="btn quiet" data-a="split" data-k="${k}">Split between two places</button>`:""}</div>`}).join("")}
   <button class="btn" style="width:100%" data-a="addLine">Add a line</button>`,f:`<button class="btn" data-a="close">Cancel</button><button class="btn main" data-a="saveReceipt">${R.id?"Save changes":"Put away "+R.lines.filter(l=>l.name.trim()).length+" items"}</button>`}; },
+dup(){ const D=R.lines.map((l,k)=>({l,d:dups()[k]})).filter(x=>x.d), la=D.length?null:lookalike(); return {t:"⚠️ Add these again?",s:D.length?`Already on your ${esc(cleanStore(R.store))} receipt from ${nice(R.date)}`:la?`Nearly the same as your ${esc(la.store)} receipt from ${nice(la.date)}`:"",b:D.map(x=>`<div class="batch"><span>${esc(x.l.name)}</span><span>${money(x.l.price)}</span></div>`).join("")+`<p class="small mute" style="margin:12px 0">Adding again counts the food and the money twice.</p>${D.length?`<button class="btn main" style="width:100%;margin-bottom:10px" data-a="skipSave">Skip these, save the rest</button>`:""}<button class="btn" style="width:100%;margin-bottom:10px" data-a="close">Go back and check</button><button class="btn bad" style="width:100%" data-a="dupAnyway">Add anyway</button>`}; },
 delReceipt(x){ const r=S.receipts[x.id]; if(!r) return null; return {t:"Delete this receipt?",s:`${esc(r.store)}, ${nice(r.date)}, ${money(r.total)}`,b:`<button class="btn" style="width:100%;margin-bottom:10px" data-a="delRecGo" data-id="${r.id}">Delete receipt, keep the food</button><button class="btn bad" style="width:100%" data-a="delRecGo" data-id="${r.id}" data-stock="1">Delete receipt and the food it added</button>`}; },
 settings(){ return {t:"Settings",b:`<div class="field"><label for="s-k">Gemini API key</label><input id="s-k" type="password" autocomplete="off" value="${esc(store.get("stockpulse_gemini_key")||"")}" placeholder="${APP_CONFIG.geminiApiKey?"Using the key in the file":"Needed to read receipts"}"></div>
   <div class="field"><label for="s-r">Household room ID <small>(same on every phone)</small></label><input id="s-r" value="${esc(store.get("stockpulse_room_id")||"")}" placeholder="${esc(APP_CONFIG.roomId)}"></div>
@@ -566,7 +633,8 @@ function shrink(file){ return new Promise((ok,no)=>{ const fr=new FileReader(); 
 function saveReceipt(){
   const L=R.lines.filter(l=>l.name.trim()&&norm(l.name)); if(!L.length) return toast("Add at least one item.");
   const st=cleanStore(R.store)||"Grocery store", date=R.date||today(), n=x=>Math.max(1,parseInt(x,10)||1), sum=L.reduce((a,l)=>a+(+l.price||0),0), total=R.total===""||isNaN(+R.total)?sum:+R.total;
-  if(!R.id&&!R.dupOk&&Object.values(S.receipts).some(r=>r.store===st&&r.date===date&&Math.abs(r.total-total)<.01)){ R.dupOk=true; return toast("This looks like a receipt you already added. Tap again to add it anyway."); }
+  if(!R.dupOk){ if(dups().some(Boolean)||lookalike()) return sheet("dup",{back:ui.sheet});
+    if(!R.id&&Object.values(S.receipts).some(r=>r.store===st&&r.date===date&&Math.abs(r.total-total)<.01)){ R.dupOk=true; return toast("You already have a receipt with this store, date and total. Tap again to add it anyway."); } }
   const id=R.id||rid("r"), before=R.id?S.receipts[id].lines:[], out=[];
   L.forEach((l,k)=>{ const old=l.lid&&before.find(b=>b.lid===l.lid);
     if(old&&!S.items[old.item]&&!find(l.name)){ out.push({lid:l.lid,name:l.name.trim(),item:old.item,pcs:n(l.pcs),price:+l.price||0,loc:old.loc}); return; }
@@ -611,7 +679,9 @@ const A={
     closeSheet();commit("Saved")},
   delItem(d){const i=S.items[d.id];if(!i)return;const n=LOCS.filter(z=>qty(i,z)).length;delete S.items[i.id];if(ui.sheet&&ui.sheet.type!=="check"){ui.sheet.back=null;closeSheet()}commit(i.name+" deleted"+(n>1?` from all ${n} places`:""))},
   lotDel(d){const i=S.items[d.id];delete i.lots[d.lot];commit("Batch deleted")}, extraDel(d){const n=S.extra[d.id].name;delete S.extra[d.id];commit(n+" deleted")},
-  addSave(){const x=ui.sheet,name=x.id?S.items[x.id].name:val("a-n");if(!norm(name))return toast("What is it called?");const i=x.id?S.items[x.id]:getItem(name),q=Math.max(1,parseInt(val("a-q"),10)||1),z=val("a-l");i.unit=val("a-u");addStock(i,z,q,{bought:val("a-b"),store:cleanStore(val("a-s")),useBy:val("a-d")});i.put=z;for(const e in S.extra)if(norm(S.extra[e].name)===norm(i.name))delete S.extra[e];if(x.back&&x.back.type==="check"&&z===x.back.loc)x.back.done[i.id]=1;closeSheet();commit(`Added ${unitN(i,q)} of ${i.name} to ${LOC[z].name}`)},
+  addSave(){const x=ui.sheet,name=x.id?S.items[x.id].name:val("a-n");if(!norm(name))return toast("What is it called?");const i=x.id?S.items[x.id]:getItem(name),q=Math.max(1,parseInt(val("a-q"),10)||1),z=val("a-l"),bd=val("a-b"),bs=cleanStore(val("a-s"));
+    if(bd&&!x.dupOk&&(already(i.name,bs,bd)||Object.values(i.lots).some(l=>l.bought===bd&&norm(l.store)===norm(bs)))){x.dupOk=true;return toast(`⚠️ ${i.name}${bs?" from "+bs:""} on ${nice(bd)} is already in the app. Tap Add again to add it anyway.`)}
+    i.unit=val("a-u");addStock(i,z,q,{bought:val("a-b"),store:cleanStore(val("a-s")),useBy:val("a-d")});i.put=z;for(const e in S.extra)if(norm(S.extra[e].name)===norm(i.name))delete S.extra[e];if(x.back&&x.back.type==="check"&&z===x.back.loc)x.back.done[i.id]=1;closeSheet();commit(`Added ${unitN(i,q)} of ${i.name} to ${LOC[z].name}`)},
   check(d){sheet("check",{loc:d.loc,done:{}})}, ckOk(d){const x=ui.sheet;x.done[d.id]=x.done[d.id]?0:1;drawSheet()},
   ckGone(d){const x=ui.sheet,i=S.items[d.id];lots(i,x.loc).forEach(l=>dropLot(i,l));x.done[d.id]=1;commit(`${i.name} removed from ${LOC[x.loc].name}`)},
   ckFound(){sheet("add",{loc:ui.sheet.loc,found:true,back:ui.sheet})}, ckEnd(){const z=ui.sheet.loc;S.checks[z]=today();closeSheet();commit(LOC[z].name+" checked",true)},
@@ -627,6 +697,8 @@ const A={
   sameAs(d){const l=R.lines[d.k],i=S.items[d.id];l.name=i.name;if(+l.pcs===1&&i.pack>1)l.pcs=i.pack;if(i.put)l.loc=i.put;drawSheet()},
   split(d){const l=R.lines[d.k];l.n2=Math.floor(l.pcs/2);l.loc2=l.loc==="deep_freezer"?"fridge_freezer":l.loc==="downstairs_pantry"?"upstairs_pantry":l.loc==="upstairs_pantry"?"downstairs_pantry":l.loc==="fridge"?"fridge_freezer":"deep_freezer";drawSheet()}, unsplit(d){delete R.lines[d.k].loc2;drawSheet()},
   saveReceipt(){saveReceipt()},
+  skipDups(){const d=dups();R.lines=R.lines.filter((l,k)=>!d[k]);R.total=R.lines.reduce((n,l)=>n+(+l.price||0),0).toFixed(2);if(!R.lines.some(l=>l.name.trim())){R=null;ui.sheet.back=null;closeSheet();toast("Nothing new on that receipt, so nothing was added.");return false}drawSheet();return true},
+  skipSave(){closeSheet();if(A.skipDups())saveReceipt()}, dupAnyway(){R.dupOk=true;closeSheet();saveReceipt()},
   aiMeals(){const u=urgent().filter(x=>/now|soon|late/.test(x.f.st)).map(x=>x.i.name+" ("+x.f.label+")"),all=items().filter(i=>qty(i)).map(i=>i.name+": "+LOCS.filter(z=>qty(i,z)).map(z=>LOC[z].name+" "+describe(i,z)).join(", "));askAI("meals",`Suggest 3 practical dinners for a household using only food they have plus basic seasonings. Start with the food to use first. Never suggest eating anything marked "Check it" or past its date without checking it. For each: a name, what it uses and where that is stored, and 2 short steps. Mention anything to move out of a freezer today. Plain text, short.\nUSE FIRST: ${JSON.stringify(u)}\nEVERYTHING: ${JSON.stringify(all)}`)},
   aiSpend(){askAI("spend","Review this household's grocery receipts. In plain short text give: the biggest costs, price changes for the same item, things bought more often than they seem to need, and one or two ways to save. Use only this data and say when there is too little to tell.\nRECEIPTS: "+JSON.stringify(Object.values(S.receipts).map(r=>({store:r.store,date:r.date,total:r.total,items:r.lines.map(l=>[l.name,l.pcs,l.price])})))+"\nIN STOCK: "+JSON.stringify(items().filter(i=>qty(i)).map(i=>i.name+" x"+qty(i))))},
   export(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.download=`pantrypulse-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
@@ -635,12 +707,16 @@ const A={
     if(JSON.stringify([cfgFire(),cfgRoom()])!==was){ const hadSync=JSON.parse(was)[0]; if(hadSync){[K.data,K.pend,K.touch].forEach(store.del)} location.reload(); return } closeSheet();toast("Settings saved")}
 };
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(b){ if(A[b.dataset.a]) A[b.dataset.a](b.dataset,b); } else if(e.target.id==="sheet"&&ui.sheet&&!/^(review|busy)$/.test(ui.sheet.type)) closeSheet(); });
+function tip(e){ const t=e.target.closest&&e.target.closest("[data-tip]"), el=$("tip"); if(!t){el.hidden=true;return} el.textContent=t.dataset.tip; el.hidden=false; const w=el.offsetWidth/2+8; el.style.left=Math.min(innerWidth-w,Math.max(w,e.clientX))+"px"; el.style.top=Math.max(48,e.clientY-12)+"px"; }
+document.addEventListener("click",tip); document.addEventListener("pointermove",e=>{if(e.pointerType==="mouse") tip(e)}); addEventListener("scroll",()=>$("tip").hidden=true,true);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&ui.sheet) closeSheet(); if(e.key==="Enter"&&e.target.id==="extra") A.extraAdd(); });
 document.addEventListener("input",e=>{ const t=e.target,d=t.dataset;
   if(t.id==="q"){ui.q=t.value;render()} else if(d.r&&R) R[d.r]=t.value; else if(d.f&&R) R.lines[d.l][d.f]=t.value;
   else if(t.id==="a-n"){const i=find(t.value),s=i?null:similar(t.value);$("a-hint").textContent=i?(qty(i)?"You have "+LOCS.filter(z=>qty(i,z)).map(z=>describe(i,z)+" in "+LOC[z].name).join("; ")+". This adds to it.":"You've had this before. You're out right now."):s?`Is this the same as “${s.name}”? Use that name to keep them together.`:"";if(i&&i.unit)$("a-u").value=i.unit} });
 document.addEventListener("change",async e=>{ const t=e.target;
   if(t.dataset.f&&R&&/^(name|pcs|loc|price)$/.test(t.dataset.f)){ const l=R.lines[t.dataset.l]; if(l.loc2===l.loc) delete l.loc2; setTimeout(()=>{ if(!R||!ui.sheet||ui.sheet.type!=="review") return; const a=document.activeElement,s=a&&a.dataset&&a.dataset.f?`[data-l="${a.dataset.l}"][data-f="${a.dataset.f}"]`:a&&a.id?"#"+a.id:null; drawSheet(); if(s){const n=document.querySelector("#sheet "+s); if(n) n.focus({preventScroll:true})} },120); }
+  if(R&&/^(store|date)$/.test(t.dataset.r||"")) setTimeout(()=>{ if(R&&ui.sheet&&ui.sheet.type==="review"){ const a=document.activeElement&&document.activeElement.id; drawSheet(); if(a&&$(a)) $(a).focus({preventScroll:true}); } },120);
+  if(t.id==="pricepick"){ui.price=t.value;render()}
   if(t.id==="file"&&t.files[0]){ const f=t.files[0]; if(needKey()) return; try{readReceipt(await shrink(f))}catch(err){toast(err.message)} }
   if(t.id==="import"&&t.files[0]){ try{ const n=readAny(JSON.parse(await t.files[0].text())); if(!n) throw 0; S=n; closeSheet(); commit("Backup loaded"); }catch(err){ console.error(err); toast("That file isn't a backup this app can read."); } } });
 
