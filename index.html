@@ -465,6 +465,10 @@ function calParts(t){ const f=careInfo(t), tm=addTime(today(),1,"day"), D=f.due>
 // ==================== SYNC ====================
 const cfgKey=()=>store.get("stockpulse_gemini_key")||APP_CONFIG.geminiApiKey||"";
 const cfgRoom=()=>(store.get("stockpulse_room_id")||APP_CONFIG.roomId||"").replace(/[^a-zA-Z0-9_-]/g,"");
+// Phones and messaging apps change straight quotes to curly ones and add hidden characters. Undo that before reading a pasted config.
+function readCfg(t){ t=String(t).replace(/[\u201C\u201D\u201E\u201F\u2033\u00AB\u00BB]/g,'"').replace(/[\u200B-\u200F\u2028-\u202E\u2060\uFEFF]/g,"").replace(/[\u00A0\u2000-\u200A\u202F\u3000]/g," ").replace(/\u2026/g,"...");
+  const a=t.indexOf("{"), z=t.lastIndexOf("}"); if(a<0||z<a) return ""; t=t.slice(a,z+1).replace(/,\s*}$/,"}");
+  try{ const c=JSON.parse(t); return typeof c.databaseURL==="string"&&/^https:\/\/[\w.-]+\/?$/.test(c.databaseURL.trim())?JSON.stringify(c):""; }catch(e){ return ""; } }
 function cfgFire(){ try{const c=JSON.parse(store.get("stockpulse_firebase_cfg"));if(c&&c.databaseURL) return c}catch(e){} const f=APP_CONFIG.firebaseConfig; return f&&f.databaseURL?f:null; }
 let room=null, live=false;
 function status(t,bad){ $("status").textContent=t; $("status").className=bad?"bad":""; }
@@ -911,7 +915,7 @@ const A={
   aiMeals(){const u=urgent().filter(x=>/now|soon|late/.test(x.f.st)).map(x=>x.i.name+" ("+x.f.label+")"),all=items().filter(i=>qty(i)).map(i=>i.name+": "+LOCS.filter(z=>qty(i,z)).map(z=>LOC[z].name+" "+describe(i,z)).join(", "));askAI("meals",`Suggest 3 practical dinners for a household using only food they have plus basic seasonings. Start with the food to use first. Never suggest eating anything marked "Check it" or past its date without checking it. For each: a name, what it uses and where that is stored, and 2 short steps. Mention anything to move out of a freezer today. Plain text, short.\nUSE FIRST: ${JSON.stringify(u)}\nEVERYTHING: ${JSON.stringify(all)}`)},
   aiSpend(){askAI("spend","Review this household's grocery receipts. In plain short text give: the biggest costs, price changes for the same item, things bought more often than they seem to need, and one or two ways to save. Use only this data and say when there is too little to tell.\nRECEIPTS: "+JSON.stringify(Object.values(S.receipts).map(r=>({store:r.store,date:r.date,total:r.total,items:r.lines.map(l=>[l.name,l.pcs,l.price])})))+"\nIN STOCK: "+JSON.stringify(items().filter(i=>qty(i)).map(i=>i.name+" x"+qty(i))))},
   export(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.download=`barakah-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
-  saveSettings(){const f=val("s-f");if(f){try{if(!JSON.parse(f).databaseURL)throw 0}catch(e){return toast("The Firebase config must be valid JSON with a databaseURL.")}}
+  saveSettings(){let f=val("s-f");if(f){f=readCfg(f);if(!f)return toast("That Firebase config looks incomplete. Copy all of it, from the first { to the last }.")}
     const was=JSON.stringify([cfgFire(),cfgRoom()]);[["stockpulse_gemini_key",val("s-k")],["stockpulse_room_id",val("s-r")],["stockpulse_firebase_cfg",f]].forEach(([k,v])=>v?store.set(k,v):store.del(k));
     if(JSON.stringify([cfgFire(),cfgRoom()])!==was){ const hadSync=JSON.parse(was)[0]; if(hadSync){[K.data,K.pend,K.touch].forEach(store.del)} location.reload(); return } closeSheet();toast("Settings saved")}
 };
