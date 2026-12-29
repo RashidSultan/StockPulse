@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#047857">
-<title>PantryPulse</title>
+<title>Barakah</title>
 <style>
 :root{
   color-scheme:light;
@@ -189,7 +189,7 @@ details summary{cursor:pointer;font-weight:650;padding:10px 0;min-height:44px}
 // =====================================================================
 // YOUR SETTINGS. Copy the APP_CONFIG values from your old index.html.
 // =====================================================================
-const APP_NAME = "PantryPulse";      // change the name here and it changes everywhere
+const APP_NAME = "Barakah";      // change the name here and it changes everywhere
 const APP_CONFIG = {
   geminiModel: "gemini-3.5-flash-lite",
   geminiApiKey: "",                  // safer to enter this in the app's Settings than here
@@ -734,7 +734,7 @@ careDone(x){ const t=S.care[x.id]; if(!t) return null; const k=ck(t), e=x.lid&&t
 settings(){ return {t:"Settings",b:`<div class="field"><label for="s-k">Gemini API key</label><input id="s-k" type="password" autocomplete="off" value="${esc(store.get("stockpulse_gemini_key")||"")}" placeholder="${APP_CONFIG.geminiApiKey?"Using the key in the file":"Needed to read receipts"}"></div>
   <div class="field"><label for="s-r">Private sync code <small>(same on every phone, keep it secret)</small></label><input id="s-r" value="${esc(store.get("stockpulse_room_id")||"")}" placeholder="Your private code"></div>
   <div class="field"><label for="s-f">Firebase config (JSON)</label><textarea id="s-f" rows="3" placeholder="${APP_CONFIG.firebaseConfig.databaseURL?"Using the config in the file":'{"apiKey":"…","databaseURL":"…"}'}">${esc(store.get("stockpulse_firebase_cfg")||"")}</textarea></div>
-  <h3 class="group">Backup</h3><div class="row wrapit"><button class="btn" data-a="export">Download backup</button><label class="btn" style="margin:0;display:inline-flex;align-items:center">Load a backup<input type="file" id="import" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></label></div><p class="small mute" style="margin-top:8px">You can load a ${esc(APP_NAME)} backup or a StockPulse export. It replaces everything here, for the whole household.</p>`,f:`<button class="btn" data-a="close">Cancel</button><button class="btn main" data-a="saveSettings">Save</button>`}; }
+  <h3 class="group">Backup</h3><div class="row wrapit"><button class="btn" data-a="export">Download backup</button><label class="btn" style="margin:0;display:inline-flex;align-items:center">Load a backup<input type="file" id="import" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></label></div><p class="small mute" style="margin-top:8px">You can load a ${esc(APP_NAME)} backup, or an older PantryPulse or StockPulse one. It replaces everything here, for the whole household.</p>`,f:`<button class="btn" data-a="close">Cancel</button><button class="btn main" data-a="saveSettings">Save</button>`}; }
 };
 
 // ==================== RECEIPTS ====================
@@ -910,7 +910,7 @@ const A={
   skipSave(){closeSheet();if(A.skipDups())saveReceipt()}, dupAnyway(){R.dupOk=true;closeSheet();saveReceipt()},
   aiMeals(){const u=urgent().filter(x=>/now|soon|late/.test(x.f.st)).map(x=>x.i.name+" ("+x.f.label+")"),all=items().filter(i=>qty(i)).map(i=>i.name+": "+LOCS.filter(z=>qty(i,z)).map(z=>LOC[z].name+" "+describe(i,z)).join(", "));askAI("meals",`Suggest 3 practical dinners for a household using only food they have plus basic seasonings. Start with the food to use first. Never suggest eating anything marked "Check it" or past its date without checking it. For each: a name, what it uses and where that is stored, and 2 short steps. Mention anything to move out of a freezer today. Plain text, short.\nUSE FIRST: ${JSON.stringify(u)}\nEVERYTHING: ${JSON.stringify(all)}`)},
   aiSpend(){askAI("spend","Review this household's grocery receipts. In plain short text give: the biggest costs, price changes for the same item, things bought more often than they seem to need, and one or two ways to save. Use only this data and say when there is too little to tell.\nRECEIPTS: "+JSON.stringify(Object.values(S.receipts).map(r=>({store:r.store,date:r.date,total:r.total,items:r.lines.map(l=>[l.name,l.pcs,l.price])})))+"\nIN STOCK: "+JSON.stringify(items().filter(i=>qty(i)).map(i=>i.name+" x"+qty(i))))},
-  export(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.download=`pantrypulse-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
+  export(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.download=`barakah-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
   saveSettings(){const f=val("s-f");if(f){try{if(!JSON.parse(f).databaseURL)throw 0}catch(e){return toast("The Firebase config must be valid JSON with a databaseURL.")}}
     const was=JSON.stringify([cfgFire(),cfgRoom()]);[["stockpulse_gemini_key",val("s-k")],["stockpulse_room_id",val("s-r")],["stockpulse_firebase_cfg",f]].forEach(([k,v])=>v?store.set(k,v):store.del(k));
     if(JSON.stringify([cfgFire(),cfgRoom()])!==was){ const hadSync=JSON.parse(was)[0]; if(hadSync){[K.data,K.pend,K.touch].forEach(store.del)} location.reload(); return } closeSheet();toast("Settings saved")}
